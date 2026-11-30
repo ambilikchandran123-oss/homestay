@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-29T10:54:50.364Z",
+  "business": {
+    "name": "AVEAIRAh HOMESTAY",
+    "displayName": "Aveairah Homestay",
+    "locationLabel": "Kerala, India",
+    "locationDescription": "Located in a calm, peaceful neighbourhood surrounded by greenery.",
+    "primaryPhone": "+91 95444 43928",
+    "alternatePhone": "+91 95679 20539",
+    "whatsappNumber": "919544443928",
+    "email": "aveairah.homestay@gmail.com",
+    "googleMapsUrl": "https://maps.google.com/?q=AVEAIRAH+HOMESTAY",
+    "googleMapsEmbedUrl": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4066.7342698415323!2d76.70579137515361!3d8.738944791311214!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b05efd21e504ddf%3A0xb86ebf077438993f!2sAVEAIRAH%20HOMESTAY!5e1!3m2!1sen!2sin!4v1794668129596!5m2!1sen!2sin",
+    "currencySymbol": "₹"
+  },
+  "propertyInventory": {
+    "totalRooms": 5,
+    "outhouses": 1,
+    "summaryText": "5 Rooms & 1 Outhouse Available"
+  },
+  "disclaimers": {
+    "pricingDisclaimer": "Prices shown are starting rates. Room charges may change depending on the date, season, availability, number of guests, and special requirements. Please contact us to confirm the final price.",
+    "confirmationNote": "Final room charges are confirmed by the homestay based on your selected dates and requirements."
+  },
+  "roomCategories": [
+    {
+      "id": "non-ac",
+      "name": "Non-AC Room",
+      "badge": "Non-AC",
+      "enabled": true,
+      "availabilityStatus": "Available for Enquiry",
+      "startingPrice": 1500,
+      "unitLabel": "/ night",
+      "shortDescription": "A comfortable and budget-friendly stay with a peaceful atmosphere, ideal for guests looking for a simple and relaxing experience.",
+      "features": [
+        "Non-air-conditioned room",
+        "Comfortable accommodation",
+        "Clean bedding",
+        "Homely atmosphere"
+      ],
+      "ctaLabel": "Book Non-AC Room",
+      "primaryImageId": "room-dark-floor",
+      "imageIds": [
+        "room-dark-floor",
+        "room-bright",
+        "living-area"
+      ]
+    },
+    {
+      "id": "ac",
+      "name": "AC Room",
+      "badge": "AC",
+      "enabled": true,
+      "availabilityStatus": "Available for Enquiry",
+      "startingPrice": 2500,
+      "unitLabel": "/ night",
+      "shortDescription": "Enjoy additional comfort with air-conditioning, perfect for guests looking for a more comfortable stay during warmer days.",
+      "features": [
+        "Air-conditioned room",
+        "Comfortable accommodation",
+        "Clean bedding",
+        "Relaxing stay"
+      ],
+      "ctaLabel": "Book AC Room",
+      "primaryImageId": "room-wood-ceiling",
+      "imageIds": [
+        "room-wood-ceiling",
+        "room-bright",
+        "living-area"
+      ]
+    }
+  ],
+  "seasonalRates": [],
+  "specialCharges": [],
+  "media": [
+    {
+      "id": "room-bright",
+      "title": "Bright Room",
+      "subtitle": "Room 1",
+      "caption": "Bright bedroom with crisp white bedding, light walls, Kathakali artwork, and ceiling fan.",
+      "alt": "Bright bedroom at Aveairah Homestay with white bedding, light walls, and wooden bed frame",
+      "src": "/images/room-bright.jpg",
+      "width": 1024,
+      "height": 765,
+      "category": "room",
+      "roomTag": "Bright Room",
+      "recommendedCategory": "non-ac",
+      "visible": true
+    },
+    {
+      "id": "room-dark-floor",
+      "title": "Dark Floor Room",
+      "subtitle": "Room 2",
+      "caption": "Peaceful bedroom featuring dark glossy flooring, traditional spindle wooden bed, and soft curtains.",
+      "alt": "Dark floor bedroom at Aveairah Homestay with glossy stone flooring and wooden bed",
+      "src": "/images/room-dark-floor.jpg",
+      "width": 767,
+      "height": 1024,
+      "category": "room",
+      "roomTag": "Dark Floor Room",
+      "recommendedCategory": "non-ac",
+      "visible": true
+    },
+    {
+      "id": "room-wood-ceiling",
+      "title": "Wooden Ceiling Room",
+      "subtitle": "Room 3",
+      "caption": "Relaxing AC bedroom featuring a warm wood-paneled ceiling, marble-veined floor, and wooden bed.",
+      "alt": "Wooden ceiling bedroom at Aveairah Homestay with warm lighting, air conditioning, and wooden bed",
+      "src": "/images/room-wood-ceiling.jpg",
+      "width": 767,
+      "height": 1024,
+      "category": "room",
+      "roomTag": "Wooden Ceiling Room",
+      "recommendedCategory": "ac",
+      "visible": true
+    },
+    {
+      "id": "living-area",
+      "title": "Guest Sitting Area",
+      "subtitle": "Common Lounge",
+      "caption": "Welcoming sitting corner with wooden armchairs, indoor greenery, and homely touches.",
+      "alt": "Homely sitting lounge at Aveairah Homestay with wooden armchairs, coffee table, and potted plants",
+      "src": "/images/living-area.jpg",
+      "width": 767,
+      "height": 1024,
+      "category": "room",
+      "roomTag": "Living Area",
+      "visible": true
+    },
+    {
+      "id": "homestay-exterior",
+      "title": "Aveairah Homestay Property",
+      "subtitle": "Property View",
+      "caption": "Main homestay building with terracotta roof tiles, open balcony, courtyard cottage, and palm trees.",
+      "alt": "Exterior view of Aveairah Homestay in Kerala surrounded by palm trees and garden greenery",
+      "src": "/images/homestay-exterior.jpg",
+      "width": 1024,
+      "height": 768,
+      "category": "property",
+      "visible": true
+    },
+    {
+      "id": "hero-porch",
+      "title": "Evening Veranda & Courtyard",
+      "subtitle": "Porch & Lights",
+      "caption": "Warm string-lit porch entrance and courtyard bordered by flowering garden beds.",
+      "alt": "Warm string-lit veranda entrance at Aveairah Homestay with greenery and pink blooms",
+      "src": "/images/hero-porch.png",
+      "width": 1914,
+      "height": 822,
+      "category": "property",
+      "visible": true
+    },
+    {
+      "id": "garden-pathway",
+      "title": "Garden Entrance Pathway",
+      "subtitle": "Garden Walk",
+      "caption": "Peaceful gravel entrance pathway lined with tropical fruit trees, potted plants, and blooms.",
+      "alt": "Garden entrance pathway at Aveairah Homestay lined with green plants and tropical foliage",
+      "src": "/images/garden-pathway.jpg",
+      "width": 764,
+      "height": 1024,
+      "category": "nature",
+      "visible": true
+    },
+    {
+      "id": "garden-yellow-flowers",
+      "title": "Yellow Flowering Plants",
+      "subtitle": "Garden Flora",
+      "caption": "Vibrant yellow Lantana blooms thriving in the warm Kerala sunshine around the property.",
+      "alt": "Yellow flowering Lantana plants with lush green leaves in the Aveairah Homestay garden",
+      "src": "/images/garden-yellow-flowers.jpg",
+      "width": 1024,
+      "height": 682,
+      "category": "nature",
+      "visible": true
+    },
+    {
+      "id": "garden-pink-flowers",
+      "title": "Pink Flowering Plants",
+      "subtitle": "Garden Flora",
+      "caption": "Vivid pink Jatropha blossoms adding natural colour to the calm garden surroundings.",
+      "alt": "Pink flowering Jatropha plants in bloom at the Aveairah Homestay garden",
+      "src": "/images/garden-pink-flowers.jpg",
+      "width": 1024,
+      "height": 682,
+      "category": "nature",
+      "visible": true
+    }
+  ]
+}

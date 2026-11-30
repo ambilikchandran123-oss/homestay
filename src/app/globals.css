@@ -1,0 +1,353 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Times New Roman", serif;
+
+  --color-navy: #153C50;
+  --color-teal: #123E50;
+  --color-teal-deep: #0D2936;
+  --color-gold: #C9A24A;
+  --color-gold-hover: #B89038;
+  --color-gold-ink: #8A6A1F;
+  --color-ivory: #F7F4EC;
+  --color-cream: #EFE9DA;
+  --color-sage: #2F5D46;
+  --color-sage-soft: #EAF1EC;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-padding-top: 5.25rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: #F7F4EC;
+  color: #123E50;
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Visually hidden utility per modern accessibility guidelines */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Editorial typography polish */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.prose-pretty {
+  text-wrap: pretty;
+}
+
+/* Accessible high-contrast focus ring */
+:where(a:any-link, button, input, select, textarea, summary):focus-visible {
+  outline: 3px solid #C9A24A;
+  outline-offset: 2px;
+}
+
+/* Form controls mobile-first sizing & post-interaction validation */
+.field-control {
+  font: inherit;
+  font-size: max(1rem, 1em);
+  min-block-size: 48px;
+  background-color: #FCFAF5;
+  border: 1px solid rgba(18, 62, 80, 0.24);
+  border-radius: 0.75rem;
+  color: #123E50;
+  padding: 0.65rem 0.9rem;
+  inline-size: 100%;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+@media (pointer: coarse) {
+  .field-control {
+    min-block-size: 52px;
+  }
+}
+
+.field-control:focus {
+  border-color: #153C50;
+  box-shadow: 0 0 0 3px rgba(201, 162, 74, 0.28);
+  outline: none;
+}
+
+.field-error {
+  display: none;
+  color: #B42318;
+  font-size: 0.875rem;
+  margin-block-start: 0.35rem;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.field-control:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #B42318;
+  background-color: #FEF3F2;
+}
+
+.field-control:is(:user-invalid, .user-invalid-fallback) + .field-error {
+  display: flex;
+}
+
+.field-control:is(:user-valid, .user-valid-fallback) {
+  border-color: #2F5D46;
+}
+
+/* =========================================================
+   Native Modal Dialogs (Booking & Photo Lightbox)
+   ========================================================= */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.aveairah-modal {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-inline-size: min(94dvw, 38rem);
+  max-block-size: min(92dvh, 56rem);
+  inline-size: 100%;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aveairah-modal {
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+.aveairah-modal[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+.aveairah-modal[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(13, 41, 54, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+@starting-style {
+  .aveairah-modal[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+
+  .aveairah-modal[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(13, 41, 54, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .aveairah-modal[open]:where(:not([data-closing])) {
+    transform: translateY(0) scale(1);
+  }
+
+  @starting-style {
+    .aveairah-modal[open]:where(:not([data-closing])) {
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+}
+
+.aveairah-modal::backdrop {
+  background-color: rgba(13, 41, 54, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.26s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aveairah-modal,
+  .aveairah-modal::backdrop {
+    transition-duration: 0.1s;
+  }
+}
+
+.aveairah-lightbox {
+  max-inline-size: 100dvw;
+  max-block-size: 100dvh;
+  inline-size: 100dvw;
+  block-size: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.aveairah-lightbox[open]:where(:not([data-closing])) {
+  opacity: 1;
+}
+
+@starting-style {
+  .aveairah-lightbox[open]:where(:not([data-closing])) {
+    opacity: 0;
+  }
+}
+
+.aveairah-lightbox::backdrop {
+  background-color: rgba(10, 29, 39, 0);
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+.aveairah-lightbox[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(10, 29, 39, 0.94);
+  backdrop-filter: blur(6px);
+}
+
+@starting-style {
+  .aveairah-lightbox[open]:where(:not([data-closing]))::backdrop {
+    background-color: rgba(10, 29, 39, 0);
+  }
+}
+
+/* =========================================================
+   Swipeable Mobile Navigation Drawer (modern-web-guidance)
+   ========================================================= */
+.Drawer {
+  --drawer-width: min(21rem, 84dvw, 100dvw - 24px);
+  --drawer-backdrop: 0;
+
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  overflow: visible;
+}
+
+.Drawer::backdrop {
+  background: #0D2936;
+  opacity: calc(var(--drawer-backdrop) * 0.68);
+}
+
+.Drawer-scroller {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--drawer-width) 100%;
+  overflow-x: scroll;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+}
+
+.Drawer-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .Drawer-scroller {
+    scroll-behavior: smooth;
+  }
+}
+
+.Drawer-scroller::after {
+  content: "";
+  scroll-snap-align: end;
+  scroll-initial-target: nearest;
+}
+
+.Drawer-sheet {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100svh;
+  background: #F7F4EC;
+  color: #123E50;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-align: start;
+  scrollbar-width: none;
+  box-shadow: 12px 0 40px rgba(13, 41, 54, 0.25);
+}
+
+@supports (animation-timeline: scroll()) {
+  .Drawer {
+    timeline-scope: --drawer-fade;
+    animation: fade-drawer-backdrop linear both;
+    animation-timeline: --drawer-fade;
+  }
+
+  .Drawer-scroller {
+    scroll-timeline: --drawer-fade x;
+  }
+
+  @property --drawer-backdrop {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 0;
+  }
+
+  @keyframes fade-drawer-backdrop {
+    0% {
+      --drawer-backdrop: 1;
+    }
+    100% {
+      --drawer-backdrop: 0;
+    }
+  }
+}
+
+/* Horizontal swipe carousel for mobile photo galleries */
+.snap-carousel {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.snap-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.snap-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+}
