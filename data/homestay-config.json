@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T05:44:15.000Z",
+  "updatedAt": "2026-12-02T14:42:36.458Z",
   "business": {
     "name": "AVEARIAH HOMESTAY",
     "displayName": "Aveariah Homestay",
@@ -30,7 +30,7 @@
       "badge": "Non-AC",
       "enabled": true,
       "availabilityStatus": "Available for Enquiry",
-      "startingPrice": 1482,
+      "startingPrice": 1500,
       "unitLabel": "/ night",
       "shortDescription": "A comfortable and budget-friendly stay with a peaceful atmosphere, ideal for guests looking for a simple and relaxing experience.",
       "features": [
