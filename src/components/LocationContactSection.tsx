@@ -232,7 +232,7 @@ export function LocationContactSection({ config }: LocationContactSectionProps) 
               loading="lazy"
               allowFullScreen
               referrerPolicy="strict-origin-when-cross-origin"
-              title="Aveairah Homestay Google Map Location"
+              title="Aveariah Homestay Google Map Location"
               className="min-h-[320px] w-full border-0 sm:min-h-[420px]"
             />
           </div>
@@ -250,7 +250,7 @@ export function LocationContactSection({ config }: LocationContactSectionProps) 
               </h3>
               <p className="mt-2 text-sm text-[#123E50]/80 sm:text-base">
                 Share your dates and preferences to open a pre-filled WhatsApp
-                enquiry directly with Aveairah Homestay.
+                enquiry directly with Aveariah Homestay.
               </p>
             </div>
 
@@ -506,7 +506,7 @@ export function LocationContactSection({ config }: LocationContactSectionProps) 
                       </p>
                       <p className="mt-1 text-xs leading-relaxed text-[#123E50]/85">
                         This is an availability enquiry until confirmed by
-                        Aveairah Homestay. If WhatsApp did not open automatically,
+                        Aveariah Homestay. If WhatsApp did not open automatically,
                         tap the button below:
                       </p>
                       <a

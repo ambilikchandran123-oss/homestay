@@ -218,7 +218,7 @@ export function buildWhatsAppEnquiryMessage(
   );
 
   const lines: string[] = [
-    "Hello Aveairah Homestay! I would like to enquire about a room booking.",
+    "Hello Aveariah Homestay! I would like to enquire about a room booking.",
     "",
     `Guest Name: ${input.guestName.trim()}`,
     "",
@@ -277,7 +277,7 @@ export function buildWhatsAppBookingUrl(
 
 export function buildDirectWhatsAppUrl(
   config: HomestayConfig,
-  customMessage = "Hello Aveairah Homestay! I would like to enquire about room availability and rates."
+  customMessage = "Hello Aveariah Homestay! I would like to enquire about room availability and rates."
 ): string {
   const digits = sanitizeWhatsAppDigits(config.business.whatsappNumber);
   return `https://wa.me/${digits}?text=${encodeURIComponent(customMessage)}`;

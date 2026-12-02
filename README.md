@@ -1,6 +1,6 @@
-# AVEAIRAh HOMESTAY Website
+# AVEARIAH HOMESTAY Website
 
-Mobile-first Next.js website for **Aveairah Homestay** (Kerala, India) featuring AC & Non-AC room comparison, real property & garden photo galleries, a 6-step WhatsApp booking enquiry flow, and **serverless owner price management** via GitHub.
+Mobile-first Next.js website for **Aveariah Homestay** (Kerala, India) featuring AC & Non-AC room comparison, real property & garden photo galleries, a 6-step WhatsApp booking enquiry flow, and **serverless owner price management** via GitHub.
 
 ## Tech Stack
 

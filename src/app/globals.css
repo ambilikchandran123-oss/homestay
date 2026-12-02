@@ -357,3 +357,43 @@ dialog::backdrop {
   flex: 0 0 100%;
   scroll-snap-align: center;
 }
+
+/* Native accessible FAQ disclosure accordion (modern-web-guidance) */
+.seo-faq-item > summary {
+  list-style: none;
+}
+
+.seo-faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.seo-faq-chevron {
+  transform: rotate(-90deg);
+}
+
+.seo-faq-item[open] > summary .seo-faq-chevron {
+  transform: rotate(0deg);
+}
+
+.seo-faq-item::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.seo-faq-item:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .seo-faq-chevron {
+    transition: transform 0.2s ease;
+  }
+
+  .seo-faq-item::details-content {
+    transition: block-size, content-visibility, display;
+    transition-duration: 0.25s;
+    transition-timing-function: ease-in-out;
+    transition-behavior: allow-discrete;
+  }
+}

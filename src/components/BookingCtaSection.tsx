@@ -24,7 +24,7 @@ export function BookingCtaSection({
     >
       <Image
         src="/images/homestay-exterior.jpg"
-        alt="Aveairah Homestay surrounded by palm trees in Kerala"
+        alt="Aveariah Homestay surrounded by palm trees in Kerala"
         fill
         loading="lazy"
         sizes="100vw"

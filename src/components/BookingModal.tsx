@@ -226,7 +226,7 @@ export function BookingModal({
                   </h2>
                   <p className="mt-1.5 text-sm leading-relaxed text-[#123E50]/85">
                     Your booking enquiry is not a confirmed reservation yet.
-                    Send the WhatsApp message below so Aveairah Homestay can
+                    Send the WhatsApp message below so Aveariah Homestay can
                     confirm room availability and final charges for your dates.
                   </p>
                 </div>

@@ -2,7 +2,16 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { CheckCircle2, Eye, EyeOff, KeyRound, LogOut, Save } from "lucide-react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  KeyRound,
+  LogOut,
+  Save,
+} from "lucide-react";
 import type { HomestayConfig } from "@/types/homestay";
 import { formatINR } from "@/lib/pricing";
 import { savePublishedConfigCache } from "@/lib/config-validation";
@@ -21,6 +30,18 @@ const TOKEN_STORAGE_KEY = "aveairah_gh_token";
 function buildPriceDrafts(config: HomestayConfig): Record<string, string> {
   return Object.fromEntries(
     config.roomCategories.map((room) => [room.id, String(room.startingPrice)])
+  );
+}
+
+function BackToWebsiteButton() {
+  return (
+    <Link
+      href="/"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#153C50]/20 bg-[#F7F4EC] px-3.5 py-2 text-xs font-semibold text-[#153C50] transition-colors hover:bg-[#EFE9DA]"
+    >
+      <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+      <span>Back to Website</span>
+    </Link>
   );
 }
 
@@ -173,13 +194,16 @@ export function AdminDashboard({ initialConfig }: AdminDashboardProps) {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-[#F7F4EC] px-4 py-12">
         <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(21,60,80,0.09)] ring-1 ring-[#153C50]/10 sm:p-8">
-          <Image
-            src="/images/aveairah-logo.png"
-            alt="Aveairah Homestay"
-            width={1024}
-            height={682}
-            className="h-12 w-auto"
-          />
+          <div className="flex items-center justify-between gap-3">
+            <Image
+              src="/images/aveairah-logo.png"
+              alt="Aveariah Homestay"
+              width={1024}
+              height={682}
+              className="h-12 w-auto"
+            />
+            <BackToWebsiteButton />
+          </div>
 
           <div className="mt-6">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1EC] px-3 py-1 text-xs font-bold text-[#2F5D46]">
@@ -262,11 +286,11 @@ export function AdminDashboard({ initialConfig }: AdminDashboardProps) {
   return (
     <div className="min-h-dvh bg-[#F7F4EC] pb-16">
       <header className="sticky top-0 z-30 border-b border-[#153C50]/10 bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2.5 px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-3">
             <Image
               src="/images/aveairah-logo.png"
-              alt="Aveairah Homestay"
+              alt="Aveariah Homestay"
               width={1024}
               height={682}
               className="h-10 w-auto"
@@ -276,15 +300,19 @@ export function AdminDashboard({ initialConfig }: AdminDashboardProps) {
             </h1>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            aria-label="Sign out"
-            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#153C50]/15 bg-[#F7F4EC] px-3.5 py-2 text-xs font-semibold text-[#153C50] hover:bg-[#EFE9DA]"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <BackToWebsiteButton />
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="Sign out"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#153C50]/15 bg-[#F7F4EC] px-3.5 py-2 text-xs font-semibold text-[#153C50] hover:bg-[#EFE9DA]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
       </header>
 

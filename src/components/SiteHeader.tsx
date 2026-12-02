@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Menu, MessageCircle, Phone, X } from "lucide-react";
 import type { HomestayConfig } from "@/types/homestay";
 import { buildDirectWhatsAppUrl } from "@/lib/pricing";
@@ -9,6 +10,7 @@ import { buildDirectWhatsAppUrl } from "@/lib/pricing";
 interface SiteHeaderProps {
   config: HomestayConfig;
   onBookStay: () => void;
+  isSubpage?: boolean;
 }
 
 const NAV_ITEMS = [
@@ -19,7 +21,13 @@ const NAV_ITEMS = [
   { href: "#contact", label: "Contact" },
 ];
 
-export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
+export function SiteHeader({
+  config,
+  onBookStay,
+  isSubpage = false,
+}: SiteHeaderProps) {
+  const resolveNavHref = (hash: string) =>
+    isSubpage ? (hash === "#top" ? "/" : `/${hash}`) : hash;
   const drawerRef = useRef<HTMLDialogElement>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
@@ -135,20 +143,20 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
             </button>
           </div>
 
-          <a
-            href="#top"
+          <Link
+            href={resolveNavHref("#top")}
             className="flex min-w-0 items-center justify-center rounded-lg py-1 md:justify-start"
-            aria-label="Aveairah Homestay Home"
+            aria-label="Aveariah Homestay Home"
           >
             <Image
               src="/images/aveairah-logo-horizontal.png"
-              alt="Aveairah Homestay logo"
+              alt="Aveariah Homestay logo"
               width={715}
               height={205}
               priority
               className="h-11 w-auto sm:h-14"
             />
-          </a>
+          </Link>
 
           <div className="h-11 w-11 md:hidden" aria-hidden="true" />
 
@@ -157,20 +165,20 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
             className="hidden items-center gap-7 md:flex"
           >
             {NAV_ITEMS.map((item) => (
-              <a
+              <Link
                 key={item.href}
-                href={item.href}
+                href={resolveNavHref(item.href)}
                 className="relative py-2 text-sm font-medium text-[#123E50] transition-colors hover:text-[#8A6A1F] after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-0 after:bg-[#C9A24A] after:transition-all hover:after:w-full"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </nav>
 
           <div className="hidden shrink-0 items-center gap-2.5 md:flex">
             <a
               href={`tel:${config.business.primaryPhone.replace(/\s+/g, "")}`}
-              aria-label={`Call Aveairah Homestay at ${config.business.primaryPhone}`}
+              aria-label={`Call Aveariah Homestay at ${config.business.primaryPhone}`}
               className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#153C50]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#153C50] transition-colors hover:border-[#C9A24A] hover:bg-[#EFE9DA]"
             >
               <Phone className="h-4 w-4 shrink-0 text-[#8A6A1F]" aria-hidden="true" />
@@ -205,7 +213,7 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
             <div className="flex items-center justify-between border-b border-[#153C50]/10 px-5 py-4">
               <Image
                 src="/images/aveairah-logo.png"
-                alt="Aveairah Homestay"
+                alt="Aveariah Homestay"
                 width={1024}
                 height={682}
                 className="h-14 w-auto"
@@ -223,9 +231,9 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
 
             <div className="flex flex-col gap-1 px-4 py-5">
               {NAV_ITEMS.map((item) => (
-                <a
+                <Link
                   key={item.href}
-                  href={item.href}
+                  href={resolveNavHref(item.href)}
                   onClick={closeDrawer}
                   className="flex min-h-12 items-center justify-between rounded-xl px-3.5 text-base font-medium text-[#123E50] transition-colors hover:bg-[#EFE9DA]"
                 >
@@ -233,7 +241,7 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
                   <span className="text-[#8A6A1F]" aria-hidden="true">
                     →
                   </span>
-                </a>
+                </Link>
               ))}
 
               <div className="mt-5 space-y-3 border-t border-[#153C50]/10 pt-5">

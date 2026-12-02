@@ -35,7 +35,7 @@ export function MobileStickyBar({ config, onBookNow }: MobileStickyBarProps) {
         <div className="flex shrink-0 items-center gap-2">
           <a
             href={telHref}
-            aria-label={`Call Aveairah Homestay at ${config.business.primaryPhone}`}
+            aria-label={`Call Aveariah Homestay at ${config.business.primaryPhone}`}
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#153C50]/20 bg-[#F7F4EC] px-4 py-2.5 text-xs font-semibold text-[#153C50] transition-colors active:scale-[0.98]"
           >
             <Phone className="h-4 w-4 text-[#8A6A1F]" aria-hidden="true" />

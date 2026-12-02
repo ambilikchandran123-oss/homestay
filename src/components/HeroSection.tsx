@@ -23,21 +23,21 @@ const HERO_SLIDES = [
   {
     id: "porch",
     src: "/images/hero-porch.png",
-    alt: "Warm evening view of Aveairah Homestay veranda, courtyard lights, and garden blooms in Kerala",
+    alt: "Warm evening view of Aveariah Homestay veranda, courtyard lights, and garden blooms in Kerala",
     objectClass: "object-[70%_30%] sm:object-center",
     isLcp: true,
   },
   {
     id: "exterior",
     src: "/images/homestay-exterior.jpg",
-    alt: "Full exterior view of Aveairah Homestay surrounded by palm trees and garden greenery in Kerala",
+    alt: "Full exterior view of Aveariah Homestay surrounded by palm trees and garden greenery in Kerala",
     objectClass: "object-center",
     isLcp: false,
   },
   {
     id: "room-wood-ceiling",
     src: "/images/room-wood-ceiling.jpg",
-    alt: "Wooden ceiling AC bedroom at Aveairah Homestay with warm lighting and crisp white bedding",
+    alt: "Wooden ceiling AC bedroom at Aveariah Homestay with warm lighting and crisp white bedding",
     objectClass: "object-[center_62%] sm:object-[center_65%]",
     isLcp: false,
   },
@@ -144,7 +144,7 @@ export function HeroSection({ config, onBookStay }: HeroSectionProps) {
   return (
     <section
       id="top"
-      aria-label="Aveairah Homestay introduction"
+      aria-label="Aveariah Homestay introduction"
       className="relative overflow-hidden bg-[#0E2730]"
     >
       <div
@@ -307,12 +307,12 @@ export function HeroSection({ config, onBookStay }: HeroSectionProps) {
             className="max-w-xl text-white"
           >
             <h1 className="font-serif text-[2rem] font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Your Peaceful Stay in Kerala
+              Peaceful Rooms in Varkala, Kerala
             </h1>
 
             <p className="prose-pretty mt-2.5 max-w-sm text-sm leading-relaxed text-[#F7F4EC]/90 sm:mt-4 sm:max-w-md sm:text-lg">
-              Experience comfort, peaceful surroundings, and warm hospitality at
-              Aveairah Homestay.
+              Experience comfort, peaceful garden surroundings, and warm
+              hospitality at Aveariah Homestay in Varkala.
             </p>
 
             <div className="pointer-events-auto mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">

@@ -56,7 +56,7 @@ export function WhyStaySection({ inventory }: WhyStaySectionProps) {
 
   return (
     <section
-      aria-labelledby="why-aveairah-heading"
+      aria-labelledby="why-aveariah-heading"
       className="border-t border-[#153C50]/10 bg-white py-14 sm:py-20"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -68,10 +68,10 @@ export function WhyStaySection({ inventory }: WhyStaySectionProps) {
             </span>
           </div>
           <h2
-            id="why-aveairah-heading"
+            id="why-aveariah-heading"
             className="font-serif text-3xl font-semibold leading-tight text-[#153C50] sm:text-4xl"
           >
-            Why Choose Aveairah?
+            Why Choose Aveariah?
           </h2>
         </div>
 

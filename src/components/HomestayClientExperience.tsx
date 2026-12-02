@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { MotionConfig } from "framer-motion";
 import type {
   HomestayConfig,
@@ -8,12 +8,8 @@ import type {
   RoomCategoryId,
 } from "@/types/homestay";
 import { getEnabledRooms } from "@/lib/pricing";
-import {
-  buildFreshRemoteConfigUrl,
-  getConfigTimestampMs,
-  isValidHomestayConfig,
-  readPublishedConfigCache,
-} from "@/lib/config-validation";
+import { MAIN_PAGE_FAQS } from "@/lib/seo-pages";
+import { useLiveHomestayConfig } from "@/hooks/useLiveHomestayConfig";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroSection } from "@/components/HeroSection";
 import { WelcomeSection } from "@/components/WelcomeSection";
@@ -23,6 +19,7 @@ import { NatureGardenSection } from "@/components/NatureGardenSection";
 import { AboutSection } from "@/components/AboutSection";
 import { WhyStaySection } from "@/components/WhyStaySection";
 import { BookingCtaSection } from "@/components/BookingCtaSection";
+import { FaqAccordionSection } from "@/components/FaqAccordionSection";
 import { LocationContactSection } from "@/components/LocationContactSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
@@ -36,7 +33,7 @@ interface HomestayClientExperienceProps {
 export function HomestayClientExperience({
   config: initialConfig,
 }: HomestayClientExperienceProps) {
-  const [config, setConfig] = useState<HomestayConfig>(initialConfig);
+  const config = useLiveHomestayConfig(initialConfig);
   const defaultRoomId: RoomCategoryId =
     getEnabledRooms(config)[0]?.id || "non-ac";
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -46,61 +43,6 @@ export function HomestayClientExperience({
     activeId: string | null;
     scopedIds?: string[];
   }>({ activeId: null });
-
-  useEffect(() => {
-    let cancelled = false;
-    let lastSyncAt = 0;
-
-    async function syncLiveConfig(force = false) {
-      const now = Date.now();
-      if (!force && now - lastSyncAt < 5000) return;
-      lastSyncAt = now;
-
-      // Immediately show rates just published from /admin in this browser
-      // while GitHub edge caches propagate to all visitors.
-      const localCached = readPublishedConfigCache(initialConfig);
-      if (!cancelled && localCached) {
-        setConfig((prev) =>
-          getConfigTimestampMs(localCached) > getConfigTimestampMs(prev)
-            ? localCached
-            : prev
-        );
-      }
-
-      try {
-        const res = await fetch(buildFreshRemoteConfigUrl(), {
-          cache: "no-store",
-        });
-        if (!res.ok) return;
-        const remote = (await res.json()) as unknown;
-        if (!cancelled && isValidHomestayConfig(remote, initialConfig)) {
-          setConfig((prev) =>
-            getConfigTimestampMs(remote) >= getConfigTimestampMs(prev)
-              ? remote
-              : prev
-          );
-        }
-      } catch {
-        // Keep bundled configuration when offline or unreachable.
-      }
-    }
-
-    void syncLiveConfig(true);
-
-    const handleVisibilityOrFocus = () => {
-      if (document.visibilityState === "visible") {
-        void syncLiveConfig(false);
-      }
-    };
-
-    window.addEventListener("focus", handleVisibilityOrFocus);
-    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
-    return () => {
-      cancelled = true;
-      window.removeEventListener("focus", handleVisibilityOrFocus);
-      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
-    };
-  }, [initialConfig]);
 
   const visibleMedia = config.media.filter((item) => item.visible);
 
@@ -188,7 +130,14 @@ export function HomestayClientExperience({
           onCheckAvailability={() => openBooking()}
         />
 
-        {/* 10 & 11. Location, Google Map, Contact details & Enquiry form */}
+        {/* 10. Varkala Rooms FAQ Section */}
+        <FaqAccordionSection
+          heading="Rooms in Varkala — Frequently Asked Questions"
+          headingId="main-faq-heading"
+          faqs={MAIN_PAGE_FAQS}
+        />
+
+        {/* 11 & 12. Location, Google Map, Contact details & Enquiry form */}
         <LocationContactSection config={config} />
       </main>
 

@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
+import { getCanonicalSiteUrl } from "@/lib/seo-pages";
 
 export const dynamic = "force-static";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl =
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://website.aveairah-homestay.workers.dev";
+  const baseUrl = getCanonicalSiteUrl();
 
   return {
     rules: [
@@ -15,6 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ["/admin"],
       },
     ],
-    sitemap: `${baseUrl.replace(/\/$/, "")}/sitemap.xml`,
+    sitemap: `${baseUrl}/sitemap.xml`,
   };
 }

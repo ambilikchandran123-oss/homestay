@@ -40,13 +40,14 @@ export function WelcomeSection({
             id="welcome-heading"
             className="font-serif text-3xl font-semibold leading-tight text-[#153C50] sm:text-4xl lg:text-[2.75rem]"
           >
-            Welcome to Aveairah Homestay
+            Welcome to Aveariah Homestay, Varkala
           </h2>
 
           <p className="prose-pretty mt-4 max-w-prose text-base leading-relaxed text-[#123E50]/85">
             A peaceful and comfortable place to relax, unwind, and enjoy a
-            welcoming stay. Aveairah Homestay offers a homely atmosphere with
-            comfortable rooms and greenery surrounding the property.
+            welcoming stay in Varkala, Kerala. Aveariah Homestay offers a homely
+            atmosphere with comfortable AC and Non-AC rooms surrounded by
+            greenery.
           </p>
 
           {/* Verified Property Capacity */}

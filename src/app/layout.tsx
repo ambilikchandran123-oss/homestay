@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { getCanonicalSiteUrl, MAIN_PAGE_SEO } from "@/lib/seo-pages";
 import "./globals.css";
 
 const cormorant = localFont({
@@ -31,8 +32,7 @@ const jakarta = localFont({
   display: "swap",
 });
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://website.aveairah-homestay.workers.dev";
+const siteUrl = getCanonicalSiteUrl();
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -43,18 +43,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Aveairah Homestay | Your Peaceful Stay in Kerala",
-    template: "%s | Aveairah Homestay",
+    default: MAIN_PAGE_SEO.title,
+    template: MAIN_PAGE_SEO.template,
   },
-  description:
-    "Experience comfort, peaceful garden surroundings, and warm Kerala hospitality at Aveairah Homestay. Compare AC and Non-AC rooms and enquire directly via WhatsApp.",
-  keywords: [
-    "Aveairah Homestay",
-    "Kerala homestay",
-    "AC room homestay Kerala",
-    "Non-AC room homestay Kerala",
-    "peaceful homestay in Kerala",
-  ],
+  description: MAIN_PAGE_SEO.description,
+  keywords: MAIN_PAGE_SEO.keywords,
   alternates: {
     canonical: "/",
   },
@@ -62,24 +55,22 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: "/",
-    siteName: "Aveairah Homestay",
-    title: "Aveairah Homestay | Your Peaceful Stay in Kerala",
-    description:
-      "A peaceful, comfortable, and homely retreat surrounded by greenery in Kerala. Explore Non-AC and AC rooms and enquire directly on WhatsApp.",
+    siteName: "Aveariah Homestay",
+    title: MAIN_PAGE_SEO.title,
+    description: MAIN_PAGE_SEO.ogDescription,
     images: [
       {
         url: "/images/homestay-exterior.jpg",
         width: 1024,
         height: 768,
-        alt: "Aveairah Homestay surrounded by lush greenery and palm trees in Kerala",
+        alt: "Aveariah Homestay surrounded by lush greenery and palm trees in Varkala, Kerala",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Aveairah Homestay | Your Peaceful Stay in Kerala",
-    description:
-      "Experience comfort, peaceful surroundings, and warm hospitality at Aveairah Homestay in Kerala.",
+    title: MAIN_PAGE_SEO.title,
+    description: MAIN_PAGE_SEO.ogDescription,
     images: ["/images/homestay-exterior.jpg"],
   },
   robots: {

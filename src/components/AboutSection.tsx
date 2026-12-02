@@ -82,15 +82,15 @@ export function AboutSection({
 
           <div className="prose-pretty mt-4 space-y-4 text-base leading-relaxed text-[#123E50]/85">
             <p>
-              Aveairah is a cozy homestay that offers a calm, family-friendly
+              Aveariah is a cozy homestay that offers a calm, family-friendly
               stay with clean, comfortable rooms and a warm, welcoming
               atmosphere.
             </p>
             <p>
               Surrounded by greenery and flowering garden plants in a peaceful
-              Kerala neighbourhood, the homestay is thoughtfully kept so guests
-              can rest comfortably whether travelling solo, as a couple, or with
-              family.
+              Varkala neighbourhood in Kerala, the homestay is thoughtfully kept
+              so guests can rest comfortably whether travelling solo, as a
+              couple, or with family.
             </p>
           </div>
 

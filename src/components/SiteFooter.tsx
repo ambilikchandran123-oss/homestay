@@ -3,16 +3,24 @@ import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Navigation, Phone } from "lucide-react";
 import type { HomestayConfig, RoomCategoryId } from "@/types/homestay";
 import { buildDirectWhatsAppUrl, formatINR, getEnabledRooms } from "@/lib/pricing";
+import { SEO_LANDING_PAGE_LIST } from "@/lib/seo-pages";
 
 interface SiteFooterProps {
   config: HomestayConfig;
   onBookRoom: (roomCategoryId?: RoomCategoryId) => void;
+  isSubpage?: boolean;
 }
 
-export function SiteFooter({ config, onBookRoom }: SiteFooterProps) {
+export function SiteFooter({
+  config,
+  onBookRoom,
+  isSubpage = false,
+}: SiteFooterProps) {
   const rooms = getEnabledRooms(config);
   const whatsappUrl = buildDirectWhatsAppUrl(config);
   const year = new Date().getFullYear();
+  const resolveNavHref = (hash: string) =>
+    isSubpage ? (hash === "#top" ? "/" : `/${hash}`) : hash;
 
   return (
     <footer className="relative overflow-hidden bg-[#153C50] pb-24 pt-14 text-[#F7F4EC] md:pb-12">
@@ -24,19 +32,19 @@ export function SiteFooter({ config, onBookRoom }: SiteFooterProps) {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         {/* Brand */}
         <div>
-          <a href="#top" aria-label="Aveairah Homestay home">
+          <Link href={resolveNavHref("#top")} aria-label="Aveariah Homestay home">
             <Image
               src="/images/aveairah-logo-footer.png"
-              alt="Aveairah Homestay"
+              alt="Aveariah Homestay"
               width={715}
               height={205}
               loading="lazy"
               className="h-14 w-auto"
             />
-          </a>
+          </Link>
           <p className="mt-4 text-sm leading-relaxed text-[#F7F4EC]/80">
             A peaceful, comfortable, and homely retreat surrounded by greenery
-            in Kerala, India.
+            in Varkala, Kerala, India.
           </p>
         </div>
 
@@ -47,37 +55,37 @@ export function SiteFooter({ config, onBookRoom }: SiteFooterProps) {
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <a href="#top" className="hover:text-[#C9A24A]">
+              <Link href={resolveNavHref("#top")} className="hover:text-[#C9A24A]">
                 Home
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#rooms" className="hover:text-[#C9A24A]">
+              <Link href={resolveNavHref("#rooms")} className="hover:text-[#C9A24A]">
                 Rooms &amp; Pricing
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#gallery" className="hover:text-[#C9A24A]">
+              <Link href={resolveNavHref("#gallery")} className="hover:text-[#C9A24A]">
                 Photo Gallery
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#about" className="hover:text-[#C9A24A]">
+              <Link href={resolveNavHref("#about")} className="hover:text-[#C9A24A]">
                 About Us
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="#contact" className="hover:text-[#C9A24A]">
+              <Link href={resolveNavHref("#contact")} className="hover:text-[#C9A24A]">
                 Location &amp; Contact
-              </a>
+              </Link>
             </li>
           </ul>
         </nav>
 
-        {/* Room booking links */}
+        {/* Room booking & Varkala stay pages */}
         <div>
           <h3 className="font-serif text-lg font-semibold text-[#C9A24A]">
-            Rooms &amp; Booking
+            Rooms in Varkala
           </h3>
           <ul className="mt-3 space-y-2.5 text-sm">
             {rooms.map((room) => (
@@ -93,6 +101,16 @@ export function SiteFooter({ config, onBookRoom }: SiteFooterProps) {
                     config.business.currencySymbol
                   )}
                 </button>
+              </li>
+            ))}
+            {SEO_LANDING_PAGE_LIST.map((page) => (
+              <li key={page.slug}>
+                <Link
+                  href={page.path}
+                  className="text-[#F7F4EC]/85 underline-offset-4 hover:text-[#C9A24A] hover:underline"
+                >
+                  {page.linkLabel}
+                </Link>
               </li>
             ))}
           </ul>
@@ -172,7 +190,7 @@ export function SiteFooter({ config, onBookRoom }: SiteFooterProps) {
       </div>
 
       <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/15 px-4 pt-6 text-xs text-[#F7F4EC]/70 sm:flex-row sm:px-6">
-        <p>© {year} Aveairah Homestay. All rights reserved.</p>
+        <p>© {year} Aveariah Homestay. All rights reserved.</p>
         <Link
           href="/admin"
           className="text-[#F7F4EC]/70 underline-offset-4 hover:text-[#C9A24A] hover:underline"
