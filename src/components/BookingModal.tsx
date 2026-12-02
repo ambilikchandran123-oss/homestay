@@ -162,12 +162,6 @@ export function BookingModal({
     setWhatsappResult({ url, messageText });
 
     window.open(url, "_blank", "noopener,noreferrer");
-
-    void fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...enquiryInput, website: honeypot }),
-    }).catch(() => {});
   };
 
   const handleCopyMessage = async () => {

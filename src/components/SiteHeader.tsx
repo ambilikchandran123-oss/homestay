@@ -121,34 +121,36 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#153C50]/10 bg-[#F7F4EC]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:h-20 sm:px-6">
-          <div className="flex items-center gap-2.5">
+        <div className="mx-auto grid h-[70px] max-w-6xl grid-cols-[44px_1fr_44px] items-center gap-2 px-3.5 sm:h-22 sm:px-6 md:flex md:justify-between md:gap-3">
+          <div className="flex items-center md:hidden">
             <button
               type="button"
               onClick={openDrawer}
               aria-label="Open navigation menu"
               aria-expanded={drawerOpen}
               aria-controls="mobile-nav-drawer"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-[#153C50]/15 bg-white/80 text-[#153C50] transition-colors hover:bg-white md:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#153C50]/15 bg-white/80 text-[#153C50] transition-colors hover:bg-white"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
-
-            <a
-              href="#top"
-              className="flex items-center gap-2.5 rounded-lg py-1"
-              aria-label="Aveairah Homestay Home"
-            >
-              <Image
-                src="/images/aveairah-logo.png"
-                alt="Aveairah Homestay logo"
-                width={1024}
-                height={682}
-                priority
-                className="h-11 w-auto sm:h-14"
-              />
-            </a>
           </div>
+
+          <a
+            href="#top"
+            className="flex min-w-0 items-center justify-center rounded-lg py-1 md:justify-start"
+            aria-label="Aveairah Homestay Home"
+          >
+            <Image
+              src="/images/aveairah-logo-horizontal.png"
+              alt="Aveairah Homestay logo"
+              width={715}
+              height={205}
+              priority
+              className="h-11 w-auto sm:h-14"
+            />
+          </a>
+
+          <div className="h-11 w-11 md:hidden" aria-hidden="true" />
 
           <nav
             aria-label="Primary navigation"
@@ -165,22 +167,21 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="hidden shrink-0 items-center gap-2.5 md:flex">
             <a
               href={`tel:${config.business.primaryPhone.replace(/\s+/g, "")}`}
               aria-label={`Call Aveairah Homestay at ${config.business.primaryPhone}`}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#153C50]/20 bg-white px-3 py-2 text-xs font-semibold text-[#153C50] transition-colors hover:border-[#C9A24A] hover:bg-[#EFE9DA] sm:px-3.5"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-[#153C50]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#153C50] transition-colors hover:border-[#C9A24A] hover:bg-[#EFE9DA]"
             >
               <Phone className="h-4 w-4 shrink-0 text-[#8A6A1F]" aria-hidden="true" />
-              <span className="sm:hidden">Call</span>
-              <span className="hidden sm:inline lg:hidden">Call Now</span>
+              <span className="lg:hidden">Call Now</span>
               <span className="hidden lg:inline">{config.business.primaryPhone}</span>
             </a>
 
             <button
               type="button"
               onClick={onBookStay}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#153C50] px-3.5 py-2.5 text-xs font-semibold tracking-wide text-white shadow-sm transition-all hover:bg-[#123E50] active:scale-[0.98] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#153C50] px-5 py-2.5 text-sm font-semibold tracking-wide text-white shadow-sm transition-all hover:bg-[#123E50] active:scale-[0.98]"
             >
               <span>Book Your Stay</span>
             </button>
@@ -207,7 +208,7 @@ export function SiteHeader({ config, onBookStay }: SiteHeaderProps) {
                 alt="Aveairah Homestay"
                 width={1024}
                 height={682}
-                className="h-12 w-auto"
+                className="h-14 w-auto"
               />
               <button
                 type="button"

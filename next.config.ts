@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const isStaticExport = process.env.NEXT_OUTPUT_EXPORT === "true";
+
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
@@ -29,19 +31,25 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  ...(isStaticExport ? { output: "export", trailingSlash: true } : {}),
   images: {
-    formats: ["image/avif", "image/webp"],
+    unoptimized: isStaticExport,
+    formats: ["image/webp"],
     deviceSizes: [360, 480, 640, 750, 828, 1080, 1200, 1920],
     imageSizes: [64, 128, 256, 384],
   },
-  async headers() {
-    return [
-      {
-        source: "/(.*)",
-        headers: securityHeaders,
-      },
-    ];
-  },
+  ...(!isStaticExport
+    ? {
+        async headers() {
+          return [
+            {
+              source: "/(.*)",
+              headers: securityHeaders,
+            },
+          ];
+        },
+      }
+    : {}),
 };
 
 export default nextConfig;

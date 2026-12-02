@@ -20,23 +20,22 @@ export function BookingCtaSection({
   return (
     <section
       aria-labelledby="booking-cta-heading"
-      className="relative isolate overflow-hidden bg-[#153C50] py-16 text-white sm:py-24"
+      className="relative overflow-hidden bg-[#153C50] py-16 text-white sm:py-24"
     >
       <Image
         src="/images/homestay-exterior.jpg"
         alt="Aveairah Homestay surrounded by palm trees in Kerala"
-        width={1024}
-        height={768}
+        fill
         loading="lazy"
         sizes="100vw"
-        className="absolute inset-0 -z-20 h-full w-full object-cover object-center opacity-35"
+        className="z-0 object-cover object-center opacity-35"
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-gradient-to-br from-[#0D2936]/92 via-[#153C50]/85 to-[#123E50]/90"
+        className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-br from-[#0D2936]/90 via-[#153C50]/82 to-[#123E50]/88"
       />
 
-      <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+      <div className="relative z-20 mx-auto max-w-3xl px-4 text-center sm:px-6">
         <p className="text-xs font-bold tracking-[0.22em] text-[#C9A24A] uppercase">
           Direct Booking Enquiry
         </p>

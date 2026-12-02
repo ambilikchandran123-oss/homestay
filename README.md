@@ -1,37 +1,37 @@
 # AVEAIRAh HOMESTAY Website
 
-Mobile-first Next.js website for **Aveairah Homestay** (Kerala, India) featuring AC & Non-AC room comparison, real property & garden photo galleries, a 6-step WhatsApp booking enquiry flow, centralized pricing management, and a protected Owner Admin dashboard.
+Mobile-first Next.js website for **Aveairah Homestay** (Kerala, India) featuring AC & Non-AC room comparison, real property & garden photo galleries, a 6-step WhatsApp booking enquiry flow, and **serverless owner price management** via GitHub.
 
 ## Tech Stack
 
-- **Next.js** (App Router, TypeScript)
+- **Next.js** (App Router, TypeScript, Static Export compatible)
 - **Tailwind CSS v4**
-- **Framer Motion** (respects `prefers-reduced-motion`)
+- **Framer Motion**
 - **Lucide Icons**
-- **Next.js `<Image>`** (`avif` / `webp` responsive sizing via `sharp`)
+- **Self-hosted variable fonts** (`Cormorant Garamond`, `Plus Jakarta Sans`)
 
-## Getting Started
+## Changing Room Prices Without a Server
 
-1. Copy `.env.example` to `.env.local` and set your own owner passcode and signing secret:
+All room prices, room/outhouse capacity, seasonal/holiday/special-date rate rules, special charges, gallery captions, and contact/WhatsApp settings are stored in `data/homestay-config.json` and synced live from GitHub Raw (`NEXT_PUBLIC_REMOTE_CONFIG_URL`).
 
-   ```bash
-   cp .env.example .env.local
-   ```
+1. Open `/admin` on your phone or desktop.
+2. Sign in with a **GitHub Fine-Grained Personal Access Token** (`Settings → Developer settings → Personal access tokens`) scoped only to `ambilikchandran123-oss/homestay` with **Contents: Read and write** permission (stored only in your browser).
+3. Update Non-AC/AC prices, seasonal rates, special charges, or room counts and click **Publish to GitHub**.
+4. Visitors automatically fetch the latest `data/homestay-config.json` from GitHub Raw—and if connected to Cloudflare Pages/Workers or Vercel, the static bundle also rebuilds automatically.
+5. Alternatively, use **Edit & Download JSON Without Token** in `/admin` to export `homestay-config.json` and upload/paste it on GitHub directly.
 
-2. Install dependencies and run the development server:
+## Local Development & Static Deployment
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+```bash
+npm install
+npm run dev
+```
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+Build a 100% static site (`./out` directory for Cloudflare Workers Static Assets, Cloudflare Pages, GitHub Pages, or Netlify):
 
-## Centralized Pricing & Owner Management
-
-- All room prices, seasonal/holiday/special-date rate rules, special charges, gallery captions, and contact/WhatsApp settings live in `data/homestay-config.json`.
-- Visit `/admin` to manage prices, availability, seasonal rates, special charges, photos, and contact info from your phone or desktop.
-- Note: On read-only serverless hosting without writable filesystem storage, commit changes directly to `data/homestay-config.json` or connect a persistent store (such as Cloudflare KV / D1 / database).
+```bash
+npm run build:static
+```
 
 ## Verification Commands
 
@@ -39,4 +39,5 @@ Mobile-first Next.js website for **Aveairah Homestay** (Kerala, India) featuring
 npm run lint
 npx tsc --noEmit
 npm run build
+npm run build:static
 ```

@@ -93,21 +93,6 @@ export function LocationContactSection({ config }: LocationContactSectionProps) 
 
     setSubmittedUrl(whatsappUrl);
     window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-
-    void fetch("/api/enquiry", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        roomCategoryId,
-        checkIn,
-        checkOut,
-        guests,
-        guestName,
-        phone,
-        message,
-        website: honeypot,
-      }),
-    }).catch(() => {});
   };
 
   return (

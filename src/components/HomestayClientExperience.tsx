@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import type {
   HomestayConfig,
@@ -8,6 +8,10 @@ import type {
   RoomCategoryId,
 } from "@/types/homestay";
 import { getEnabledRooms } from "@/lib/pricing";
+import {
+  isValidHomestayConfig,
+  REMOTE_CONFIG_URL,
+} from "@/lib/config-validation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroSection } from "@/components/HeroSection";
 import { WelcomeSection } from "@/components/WelcomeSection";
@@ -28,8 +32,9 @@ interface HomestayClientExperienceProps {
 }
 
 export function HomestayClientExperience({
-  config,
+  config: initialConfig,
 }: HomestayClientExperienceProps) {
+  const [config, setConfig] = useState<HomestayConfig>(initialConfig);
   const defaultRoomId: RoomCategoryId =
     getEnabledRooms(config)[0]?.id || "non-ac";
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -39,6 +44,28 @@ export function HomestayClientExperience({
     activeId: string | null;
     scopedIds?: string[];
   }>({ activeId: null });
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function syncLiveConfig() {
+      try {
+        const res = await fetch(REMOTE_CONFIG_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const remote = (await res.json()) as unknown;
+        if (!cancelled && isValidHomestayConfig(remote, initialConfig)) {
+          setConfig(remote);
+        }
+      } catch {
+        // Keep bundled configuration when offline or unreachable.
+      }
+    }
+
+    void syncLiveConfig();
+    return () => {
+      cancelled = true;
+    };
+  }, [initialConfig]);
 
   const visibleMedia = config.media.filter((item) => item.visible);
 

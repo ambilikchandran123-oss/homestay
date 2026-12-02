@@ -1,19 +1,23 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   CalendarRange,
   CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
   Eye,
   EyeOff,
   Images,
-  Lock,
+  KeyRound,
   LogOut,
   Phone,
   Plus,
+  RefreshCw,
   Save,
   Sparkles,
   Trash2,
@@ -26,14 +30,20 @@ import type {
   SpecialChargeRule,
 } from "@/types/homestay";
 import { formatINR } from "@/lib/pricing";
+import {
+  commitGitHubConfig,
+  DEFAULT_GITHUB_TARGET,
+  fetchGitHubConfig,
+} from "@/lib/github-config";
 
 interface AdminDashboardProps {
-  initialAuthenticated: boolean;
   initialConfig: HomestayConfig;
-  adminConfigured: boolean;
 }
 
 type AdminTab = "rooms" | "seasonal" | "charges" | "gallery" | "contact";
+type AuthMode = "locked" | "github" | "export-only";
+
+const TOKEN_STORAGE_KEY = "aveairah_gh_token";
 
 const WEEKDAYS = [
   { day: 0, label: "Sun" },
@@ -45,91 +55,177 @@ const WEEKDAYS = [
   { day: 6, label: "Sat" },
 ];
 
-export function AdminDashboard({
-  initialAuthenticated,
-  initialConfig,
-  adminConfigured,
-}: AdminDashboardProps) {
-  const [authenticated, setAuthenticated] = useState(initialAuthenticated);
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
+export function AdminDashboard({ initialConfig }: AdminDashboardProps) {
+  const [authMode, setAuthMode] = useState<AuthMode>("locked");
+  const [tokenInput, setTokenInput] = useState("");
+  const [activeToken, setActiveToken] = useState("");
+  const [rememberToken, setRememberToken] = useState(true);
+  const [showToken, setShowToken] = useState(false);
+  const [remoteSha, setRemoteSha] = useState<string | undefined>(undefined);
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
 
   const [config, setConfig] = useState<HomestayConfig>(initialConfig);
   const [activeTab, setActiveTab] = useState<AdminTab>("rooms");
   const [saving, setSaving] = useState(false);
+  const [copiedJson, setCopiedJson] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{
     type: "ok" | "error";
     text: string;
+    commitUrl?: string;
   } | null>(null);
 
-  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
+  // Restore saved GitHub token cleanly after mount (async continuation only)
+  useEffect(() => {
+    let cancelled = false;
+
+    async function restoreSession() {
+      const savedToken =
+        window.localStorage.getItem(TOKEN_STORAGE_KEY) ||
+        window.sessionStorage.getItem(TOKEN_STORAGE_KEY);
+      if (!savedToken) return;
+
+      const result = await fetchGitHubConfig(
+        savedToken,
+        DEFAULT_GITHUB_TARGET
+      );
+      if (cancelled || !result.ok) return;
+
+      setActiveToken(savedToken);
+      setRemoteSha(result.sha);
+      setConfig(result.config);
+      setAuthMode("github");
+    }
+
+    void restoreSession();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleGitHubSignIn = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const cleanedToken = tokenInput.trim();
+    if (!cleanedToken) {
+      setAuthError("Please enter your GitHub access token.");
+      return;
+    }
+
     setAuthError("");
     setAuthLoading(true);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
-      });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
-      if (!res.ok) {
-        setAuthError(data.error || "Sign in failed.");
-        return;
-      }
-      setAuthenticated(true);
-      setPassword("");
-    } catch {
-      setAuthError("Network error while verifying passcode.");
-    } finally {
-      setAuthLoading(false);
+    const result = await fetchGitHubConfig(cleanedToken, DEFAULT_GITHUB_TARGET);
+    setAuthLoading(false);
+
+    if (!result.ok) {
+      setAuthError(result.error);
+      return;
     }
+
+    if (rememberToken) {
+      window.localStorage.setItem(TOKEN_STORAGE_KEY, cleanedToken);
+      window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    } else {
+      window.sessionStorage.setItem(TOKEN_STORAGE_KEY, cleanedToken);
+      window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
+
+    setActiveToken(cleanedToken);
+    setRemoteSha(result.sha);
+    setConfig(result.config);
+    setTokenInput("");
+    setAuthMode("github");
+    setSaveMessage(null);
   };
 
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setAuthenticated(false);
+  const handleLogout = () => {
+    window.localStorage.removeItem(TOKEN_STORAGE_KEY);
+    window.sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    setActiveToken("");
+    setRemoteSha(undefined);
+    setSaveMessage(null);
+    setAuthMode("locked");
   };
 
-  const handleSave = async () => {
+  const handleRefreshFromGitHub = async () => {
+    if (authMode !== "github" || !activeToken) return;
     setSaving(true);
     setSaveMessage(null);
+    const res = await fetchGitHubConfig(activeToken, DEFAULT_GITHUB_TARGET);
+    setSaving(false);
+
+    if (!res.ok) {
+      setSaveMessage({ type: "error", text: res.error });
+      return;
+    }
+    setRemoteSha(res.sha);
+    setConfig(res.config);
+    setSaveMessage({
+      type: "ok",
+      text: "Reloaded latest settings from GitHub.",
+    });
+  };
+
+  const handleSaveToGitHub = async () => {
+    if (authMode !== "github" || !activeToken) return;
+    setSaving(true);
+    setSaveMessage(null);
+
+    const res = await commitGitHubConfig({
+      token: activeToken,
+      config,
+      sha: remoteSha,
+      target: DEFAULT_GITHUB_TARGET,
+    });
+    setSaving(false);
+
+    if (!res.ok) {
+      setSaveMessage({ type: "error", text: res.error });
+      return;
+    }
+
+    setRemoteSha(res.sha);
+    setConfig(res.config);
+    setSaveMessage({
+      type: "ok",
+      text: "Published to GitHub! Live visitors automatically receive these updated rates.",
+      commitUrl: res.commitUrl,
+    });
+  };
+
+  const handleCopyJson = async () => {
     try {
-      const res = await fetch("/api/config", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        config?: HomestayConfig;
-        error?: string;
-      };
-      if (!res.ok || !data.config) {
-        setSaveMessage({
-          type: "error",
-          text: data.error || "Could not save changes.",
-        });
-        return;
-      }
-      setConfig(data.config);
-      setSaveMessage({
-        type: "ok",
-        text: "Saved! Updated prices and settings are now live on the website.",
-      });
+      const text = `${JSON.stringify(
+        { ...config, updatedAt: new Date().toISOString() },
+        null,
+        2
+      )}\n`;
+      await navigator.clipboard.writeText(text);
+      setCopiedJson(true);
+      setTimeout(() => setCopiedJson(false), 2500);
     } catch {
       setSaveMessage({
         type: "error",
-        text: "Network error while saving settings.",
+        text: "Clipboard access was blocked. Use Download JSON instead.",
       });
-    } finally {
-      setSaving(false);
     }
   };
 
-  if (!authenticated) {
+  const handleDownloadJson = () => {
+    const text = `${JSON.stringify(
+      { ...config, updatedAt: new Date().toISOString() },
+      null,
+      2
+    )}\n`;
+    const blob = new Blob([text], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "homestay-config.json";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (authMode === "locked") {
     return (
       <main className="flex min-h-dvh items-center justify-center bg-[#F7F4EC] px-4 py-12">
         <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_14px_40px_rgba(21,60,80,0.09)] ring-1 ring-[#153C50]/10 sm:p-8">
@@ -151,57 +247,48 @@ export function AdminDashboard({
           </div>
 
           <div className="mt-6">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F7F4EC] px-3 py-1 text-xs font-bold text-[#8A6A1F]">
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Owner Access</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF1EC] px-3 py-1 text-xs font-bold text-[#2F5D46]">
+              <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Serverless Owner Manager</span>
             </span>
             <h1 className="mt-3 font-serif text-3xl font-semibold text-[#153C50]">
-              Homestay Manager
+              Manage Rates Without a Server
             </h1>
             <p className="mt-1.5 text-sm text-[#123E50]/80">
-              Sign in to update AC &amp; Non-AC starting rates, seasonal rules,
-              special charges, photos, and contact settings.
+              Sign in with your GitHub Fine-Grained Token to edit room prices,
+              seasonal rates, and availability directly from your phone or
+              desktop.
             </p>
           </div>
 
-          {!adminConfigured ? (
-            <div
-              role="alert"
-              className="mt-5 rounded-2xl border border-[#B42318]/30 bg-[#FEF3F2] p-4 text-xs leading-relaxed text-[#B42318]"
-            >
-              <strong>Admin passcode not configured:</strong> Set{" "}
-              <code>ADMIN_PASSWORD</code> in your environment before signing
-              in.
-            </div>
-          ) : null}
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
+          <form onSubmit={handleGitHubSignIn} className="mt-6 space-y-4">
             <div>
               <label
-                htmlFor="admin-password"
+                htmlFor="github-token"
                 className="mb-1.5 block text-sm font-semibold text-[#153C50]"
               >
-                Owner Passcode
+                GitHub Access Token
               </label>
               <div className="relative">
                 <input
-                  id="admin-password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
+                  id="github-token"
+                  name="token"
+                  type={showToken ? "text" : "password"}
+                  autoComplete="off"
                   required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="github_pat_..."
+                  value={tokenInput}
+                  onChange={(e) => setTokenInput(e.target.value)}
                   className="field-control pr-12"
                 />
                 <button
                   type="button"
-                  aria-pressed={showPassword}
-                  aria-label={showPassword ? "Hide passcode" : "Show passcode"}
-                  onClick={() => setShowPassword((s) => !s)}
+                  aria-pressed={showToken}
+                  aria-label={showToken ? "Hide token" : "Show token"}
+                  onClick={() => setShowToken((s) => !s)}
                   className="absolute right-2 top-1/2 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-[#153C50]"
                 >
-                  {showPassword ? (
+                  {showToken ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
                   ) : (
                     <Eye className="h-4 w-4" aria-hidden="true" />
@@ -209,6 +296,16 @@ export function AdminDashboard({
                 </button>
               </div>
             </div>
+
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#123E50]/85">
+              <input
+                type="checkbox"
+                checked={rememberToken}
+                onChange={(e) => setRememberToken(e.target.checked)}
+                className="h-4 w-4 accent-[#153C50]"
+              />
+              <span>Remember token on this browser</span>
+            </label>
 
             {authError ? (
               <p role="alert" className="text-sm font-medium text-[#B42318]">
@@ -218,10 +315,23 @@ export function AdminDashboard({
 
             <button
               type="submit"
-              disabled={authLoading || !adminConfigured}
+              disabled={authLoading}
               className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#153C50] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#123E50] disabled:opacity-50"
             >
-              {authLoading ? "Verifying..." : "Sign In"}
+              {authLoading ? "Connecting to GitHub..." : "Connect & Manage Rates"}
+            </button>
+
+            <div className="relative py-1 text-center text-xs text-[#123E50]/60">
+              <span>or</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setAuthMode("export-only")}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#153C50]/20 bg-[#F7F4EC] px-5 py-2.5 text-xs font-semibold text-[#153C50] transition-colors hover:border-[#C9A24A]"
+            >
+              <Download className="h-4 w-4 text-[#8A6A1F]" aria-hidden="true" />
+              <span>Edit &amp; Download JSON Without Token</span>
             </button>
           </form>
         </div>
@@ -287,13 +397,15 @@ export function AdminDashboard({
               <h1 className="font-serif text-xl font-semibold text-[#153C50]">
                 Owner Settings
               </h1>
-              <p className="text-xs text-[#123E50]/70">
-                Centralized pricing &amp; website manager
+              <p className="text-xs text-[#123E50]/75">
+                {authMode === "github"
+                  ? `Connected: ${DEFAULT_GITHUB_TARGET.owner}/${DEFAULT_GITHUB_TARGET.repo} (${DEFAULT_GITHUB_TARGET.branch})`
+                  : "Export Mode — copy or download JSON to update GitHub"}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/"
               className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#153C50]/20 bg-white px-3.5 py-2 text-xs font-semibold text-[#153C50] hover:bg-[#F7F4EC]"
@@ -302,20 +414,52 @@ export function AdminDashboard({
               <span>Live Site</span>
             </Link>
 
+            {authMode === "github" ? (
+              <>
+                <button
+                  type="button"
+                  onClick={handleRefreshFromGitHub}
+                  disabled={saving}
+                  aria-label="Reload latest settings from GitHub"
+                  className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-[#153C50]/15 bg-[#F7F4EC] text-[#153C50] hover:bg-[#EFE9DA] disabled:opacity-60"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleSaveToGitHub}
+                  disabled={saving}
+                  className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#153C50] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123E50] disabled:opacity-60"
+                >
+                  <Save className="h-3.5 w-3.5 text-[#C9A24A]" aria-hidden="true" />
+                  <span>{saving ? "Publishing..." : "Publish to GitHub"}</span>
+                </button>
+              </>
+            ) : null}
+
             <button
               type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#153C50] px-4 py-2 text-xs font-semibold text-white hover:bg-[#123E50] disabled:opacity-60"
+              onClick={handleCopyJson}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#153C50]/20 bg-[#F7F4EC] px-3.5 py-2 text-xs font-semibold text-[#153C50] hover:bg-[#EFE9DA]"
             >
-              <Save className="h-3.5 w-3.5 text-[#C9A24A]" aria-hidden="true" />
-              <span>{saving ? "Saving..." : "Save All"}</span>
+              <Copy className="h-3.5 w-3.5 text-[#8A6A1F]" aria-hidden="true" />
+              <span>{copiedJson ? "Copied!" : "Copy JSON"}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleDownloadJson}
+              aria-label="Download homestay-config.json"
+              className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-[#153C50]/20 bg-[#F7F4EC] text-[#153C50] hover:bg-[#EFE9DA]"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
-              aria-label="Log out"
+              aria-label="Sign out"
               className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-full border border-[#153C50]/15 bg-[#F7F4EC] text-[#153C50] hover:bg-[#EFE9DA]"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
@@ -352,14 +496,27 @@ export function AdminDashboard({
         {saveMessage ? (
           <div
             role="status"
-            className={`flex items-center gap-2.5 rounded-2xl border p-4 text-sm font-medium ${
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 text-sm font-medium ${
               saveMessage.type === "ok"
                 ? "border-[#2F5D46]/30 bg-[#EAF1EC] text-[#2F5D46]"
                 : "border-[#B42318]/30 bg-[#FEF3F2] text-[#B42318]"
             }`}
           >
-            <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-            <span>{saveMessage.text}</span>
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span>{saveMessage.text}</span>
+            </div>
+            {saveMessage.commitUrl ? (
+              <a
+                href={saveMessage.commitUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-bold underline underline-offset-4"
+              >
+                <span>View Commit</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            ) : null}
           </div>
         ) : null}
 
@@ -384,7 +541,10 @@ export function AdminDashboard({
                     max={50}
                     value={config.propertyInventory.totalRooms}
                     onChange={(e) => {
-                      const totalRooms = Math.max(0, Number(e.target.value) || 0);
+                      const totalRooms = Math.max(
+                        0,
+                        Number(e.target.value) || 0
+                      );
                       setConfig((prev) => ({
                         ...prev,
                         propertyInventory: {
@@ -407,7 +567,10 @@ export function AdminDashboard({
                     max={20}
                     value={config.propertyInventory.outhouses}
                     onChange={(e) => {
-                      const outhouses = Math.max(0, Number(e.target.value) || 0);
+                      const outhouses = Math.max(
+                        0,
+                        Number(e.target.value) || 0
+                      );
                       setConfig((prev) => ({
                         ...prev,
                         propertyInventory: {
@@ -444,164 +607,164 @@ export function AdminDashboard({
             </section>
 
             <div className="grid gap-6 md:grid-cols-2">
-            {config.roomCategories.map((room, index) => (
-              <section
-                key={room.id}
-                className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#153C50]/10 sm:p-6"
-              >
-                <div className="flex items-center justify-between gap-3 border-b border-[#153C50]/10 pb-4">
-                  <div>
-                    <span className="rounded-full bg-[#F7F4EC] px-2.5 py-1 text-xs font-bold text-[#8A6A1F]">
-                      {room.badge}
-                    </span>
-                    <h2 className="mt-2 font-serif text-2xl font-semibold text-[#153C50]">
-                      {room.name}
-                    </h2>
-                  </div>
-
-                  <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#153C50]">
-                    <input
-                      type="checkbox"
-                      checked={room.enabled}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        setConfig((prev) => ({
-                          ...prev,
-                          roomCategories: prev.roomCategories.map((r, i) =>
-                            i === index ? { ...r, enabled: checked } : r
-                          ),
-                        }));
-                      }}
-                      className="h-4 w-4 accent-[#153C50]"
-                    />
-                    <span>Enabled on Site</span>
-                  </label>
-                </div>
-
-                <div className="mt-4 space-y-4">
-                  <div className="grid gap-4 sm:grid-cols-2">
+              {config.roomCategories.map((room, index) => (
+                <section
+                  key={room.id}
+                  className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-[#153C50]/10 sm:p-6"
+                >
+                  <div className="flex items-center justify-between gap-3 border-b border-[#153C50]/10 pb-4">
                     <div>
-                      <label className="mb-1 block text-xs font-semibold text-[#153C50]">
-                        Starting Price ({config.business.currencySymbol})
-                      </label>
+                      <span className="rounded-full bg-[#F7F4EC] px-2.5 py-1 text-xs font-bold text-[#8A6A1F]">
+                        {room.badge}
+                      </span>
+                      <h2 className="mt-2 font-serif text-2xl font-semibold text-[#153C50]">
+                        {room.name}
+                      </h2>
+                    </div>
+
+                    <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#153C50]">
                       <input
-                        type="number"
-                        min={100}
-                        max={100000}
-                        value={room.startingPrice}
+                        type="checkbox"
+                        checked={room.enabled}
                         onChange={(e) => {
-                          const value = Number(e.target.value) || 0;
+                          const checked = e.target.checked;
                           setConfig((prev) => ({
                             ...prev,
                             roomCategories: prev.roomCategories.map((r, i) =>
-                              i === index ? { ...r, startingPrice: value } : r
+                              i === index ? { ...r, enabled: checked } : r
                             ),
                           }));
                         }}
-                        className="field-control"
+                        className="h-4 w-4 accent-[#153C50]"
+                      />
+                      <span>Enabled on Site</span>
+                    </label>
+                  </div>
+
+                  <div className="mt-4 space-y-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[#153C50]">
+                          Starting Price ({config.business.currencySymbol})
+                        </label>
+                        <input
+                          type="number"
+                          min={100}
+                          max={100000}
+                          value={room.startingPrice}
+                          onChange={(e) => {
+                            const value = Number(e.target.value) || 0;
+                            setConfig((prev) => ({
+                              ...prev,
+                              roomCategories: prev.roomCategories.map((r, i) =>
+                                i === index ? { ...r, startingPrice: value } : r
+                              ),
+                            }));
+                          }}
+                          className="field-control"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="mb-1 block text-xs font-semibold text-[#153C50]">
+                          Availability Status
+                        </label>
+                        <select
+                          value={room.availabilityStatus}
+                          onChange={(e) => {
+                            const status = e.target.value as AvailabilityStatus;
+                            setConfig((prev) => ({
+                              ...prev,
+                              roomCategories: prev.roomCategories.map((r, i) =>
+                                i === index
+                                  ? { ...r, availabilityStatus: status }
+                                  : r
+                              ),
+                            }));
+                          }}
+                          className="field-control"
+                        >
+                          <option value="Available for Enquiry">
+                            Available for Enquiry
+                          </option>
+                          <option value="Limited Availability">
+                            Limited Availability
+                          </option>
+                          <option value="Unavailable">Unavailable</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#153C50]">
+                        Room Description
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={room.shortDescription}
+                        onChange={(e) => {
+                          const shortDescription = e.target.value;
+                          setConfig((prev) => ({
+                            ...prev,
+                            roomCategories: prev.roomCategories.map((r, i) =>
+                              i === index ? { ...r, shortDescription } : r
+                            ),
+                          }));
+                        }}
+                        className="field-control min-h-24"
                       />
                     </div>
 
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-[#153C50]">
-                        Availability Status
+                        Features (one per line)
                       </label>
-                      <select
-                        value={room.availabilityStatus}
+                      <textarea
+                        rows={4}
+                        value={room.features.join("\n")}
                         onChange={(e) => {
-                          const status = e.target.value as AvailabilityStatus;
+                          const features = e.target.value
+                            .split("\n")
+                            .map((s) => s.trim())
+                            .filter(Boolean);
                           setConfig((prev) => ({
                             ...prev,
                             roomCategories: prev.roomCategories.map((r, i) =>
-                              i === index
-                                ? { ...r, availabilityStatus: status }
-                                : r
+                              i === index ? { ...r, features } : r
+                            ),
+                          }));
+                        }}
+                        className="field-control min-h-24"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[#153C50]">
+                        Cover Image
+                      </label>
+                      <select
+                        value={room.primaryImageId}
+                        onChange={(e) => {
+                          const primaryImageId = e.target.value;
+                          setConfig((prev) => ({
+                            ...prev,
+                            roomCategories: prev.roomCategories.map((r, i) =>
+                              i === index ? { ...r, primaryImageId } : r
                             ),
                           }));
                         }}
                         className="field-control"
                       >
-                        <option value="Available for Enquiry">
-                          Available for Enquiry
-                        </option>
-                        <option value="Limited Availability">
-                          Limited Availability
-                        </option>
-                        <option value="Unavailable">Unavailable</option>
+                        {config.media.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.title} ({m.subtitle})
+                          </option>
+                        ))}
                       </select>
                     </div>
                   </div>
-
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#153C50]">
-                      Room Description
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={room.shortDescription}
-                      onChange={(e) => {
-                        const shortDescription = e.target.value;
-                        setConfig((prev) => ({
-                          ...prev,
-                          roomCategories: prev.roomCategories.map((r, i) =>
-                            i === index ? { ...r, shortDescription } : r
-                          ),
-                        }));
-                      }}
-                      className="field-control min-h-24"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#153C50]">
-                      Features (one per line)
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={room.features.join("\n")}
-                      onChange={(e) => {
-                        const features = e.target.value
-                          .split("\n")
-                          .map((s) => s.trim())
-                          .filter(Boolean);
-                        setConfig((prev) => ({
-                          ...prev,
-                          roomCategories: prev.roomCategories.map((r, i) =>
-                            i === index ? { ...r, features } : r
-                          ),
-                        }));
-                      }}
-                      className="field-control min-h-24"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#153C50]">
-                      Cover Image
-                    </label>
-                    <select
-                      value={room.primaryImageId}
-                      onChange={(e) => {
-                        const primaryImageId = e.target.value;
-                        setConfig((prev) => ({
-                          ...prev,
-                          roomCategories: prev.roomCategories.map((r, i) =>
-                            i === index ? { ...r, primaryImageId } : r
-                          ),
-                        }));
-                      }}
-                      className="field-control"
-                    >
-                      {config.media.map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.title} ({m.subtitle})
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-              </section>
-            ))}
+                </section>
+              ))}
             </div>
           </div>
         ) : null}
@@ -631,8 +794,9 @@ export function AdminDashboard({
 
             {config.seasonalRates.length === 0 ? (
               <p className="mt-6 rounded-2xl border border-dashed border-[#153C50]/20 bg-[#F7F4EC]/70 p-6 text-center text-sm text-[#123E50]/75">
-                No seasonal or special-date rules configured. Base starting rates
-                ({formatINR(config.roomCategories[0]?.startingPrice || 1500)} /{" "}
+                No seasonal or special-date rules configured. Base starting
+                rates (
+                {formatINR(config.roomCategories[0]?.startingPrice || 1500)} /{" "}
                 {formatINR(config.roomCategories[1]?.startingPrice || 2500)})
                 apply across all dates.
               </p>
@@ -841,7 +1005,9 @@ export function AdminDashboard({
                         Days of week (leave unchecked for all days):
                       </span>
                       {WEEKDAYS.map((wd) => {
-                        const checked = (rule.daysOfWeek || []).includes(wd.day);
+                        const checked = (rule.daysOfWeek || []).includes(
+                          wd.day
+                        );
                         return (
                           <button
                             key={wd.day}

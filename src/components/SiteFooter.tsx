@@ -31,7 +31,7 @@ export function SiteFooter({ config, onBookRoom }: SiteFooterProps) {
               width={715}
               height={205}
               loading="lazy"
-              className="h-12 w-auto"
+              className="h-14 w-auto"
             />
           </a>
           <p className="mt-4 text-sm leading-relaxed text-[#F7F4EC]/80">

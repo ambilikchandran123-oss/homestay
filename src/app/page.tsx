@@ -1,11 +1,12 @@
-import { readHomestayConfig } from "@/lib/config-store";
+import defaultConfig from "../../data/homestay-config.json";
+import type { HomestayConfig } from "@/types/homestay";
 import { getLowestActiveStartingPrice } from "@/lib/pricing";
 import { HomestayClientExperience } from "@/components/HomestayClientExperience";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
-export default async function HomePage() {
-  const config = await readHomestayConfig();
+export default function HomePage() {
+  const config = defaultConfig as HomestayConfig;
   const baseUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ||
     "https://website.aveairah-homestay.workers.dev"

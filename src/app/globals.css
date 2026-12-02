@@ -343,6 +343,12 @@ dialog::backdrop {
   overscroll-behavior-x: contain;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .snap-carousel {
+    scroll-behavior: smooth;
+  }
+}
+
 .snap-carousel::-webkit-scrollbar {
   display: none;
 }

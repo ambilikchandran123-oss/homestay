@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
+import defaultConfig from "../../../data/homestay-config.json";
+import type { HomestayConfig } from "@/types/homestay";
 import { AdminDashboard } from "@/components/AdminDashboard";
-import { isAdminAuthenticated, isAdminConfigured } from "@/lib/admin-auth";
-import { readHomestayConfig } from "@/lib/config-store";
 
-export const dynamic = "force-dynamic";
+export const dynamic = "force-static";
 
 export const metadata: Metadata = {
   title: "Owner Pricing & Settings",
@@ -13,17 +13,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function AdminPage() {
-  const [authenticated, config] = await Promise.all([
-    isAdminAuthenticated(),
-    readHomestayConfig(),
-  ]);
-
-  return (
-    <AdminDashboard
-      initialAuthenticated={authenticated}
-      initialConfig={config}
-      adminConfigured={isAdminConfigured()}
-    />
-  );
+export default function AdminPage() {
+  return <AdminDashboard initialConfig={defaultConfig as HomestayConfig} />;
 }
