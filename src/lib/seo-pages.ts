@@ -58,29 +58,6 @@ export const MAIN_PAGE_SEO = {
     "Clean AC & Non-AC rooms in Varkala surrounded by greenery. 4 rooms & 1 outhouse with direct phone and WhatsApp enquiry at Aveariah Homestay.",
 };
 
-export const MAIN_PAGE_FAQS: SeoFaqItem[] = [
-  {
-    question: "Where is Aveariah Homestay located in Varkala?",
-    answer:
-      "Aveariah Homestay is situated in a calm, peaceful residential neighbourhood surrounded by greenery in Varkala, Kerala, India.",
-  },
-  {
-    question: "What room types are available for staying in Varkala?",
-    answer:
-      "We offer 4 clean AC and Non-AC bedrooms plus 1 separate outhouse, making it ideal whether you need an affordable solo/couple room or multiple rooms for a family visit.",
-  },
-  {
-    question: "How do I book rooms in Varkala directly with the homestay?",
-    answer:
-      "Click Book Your Stay or use the Quick Enquiry form to send your dates and guest count directly to our WhatsApp, or call +91 95444 43928 to confirm availability and final rates.",
-  },
-  {
-    question: "Do you offer both affordable budget rooms and family rooms in Varkala?",
-    answer:
-      "Yes — guests looking for affordable rooms in Varkala can choose our budget Non-AC option, while families can reserve AC and Non-AC rooms together or request the separate outhouse.",
-  },
-];
-
 export const SEO_LANDING_PAGES: Record<SeoPageSlug, SeoLandingPageConfig> = {
   "affordable-rooms-in-varkala": {
     slug: "affordable-rooms-in-varkala",
@@ -240,6 +217,13 @@ export const SEO_LANDING_PAGE_LIST: SeoLandingPageConfig[] = Object.values(
   SEO_LANDING_PAGES
 );
 
+export const GEO_META: Record<string, string> = {
+  "geo.region": "IN-KL",
+  "geo.placename": "Varkala, Kerala",
+  "geo.position": "8.738945;76.705791",
+  ICBM: "8.738945, 76.705791",
+};
+
 /** Resolves the canonical production origin across Vercel, Cloudflare, or explicit config. */
 export function getCanonicalSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) {
@@ -266,6 +250,7 @@ export function buildLandingMetadata(page: SeoLandingPageConfig): Metadata {
     alternates: {
       canonical: page.path,
     },
+    other: GEO_META,
     openGraph: {
       type: "website",
       locale: "en_IN",
@@ -291,6 +276,20 @@ export function buildLandingMetadata(page: SeoLandingPageConfig): Metadata {
   };
 }
 
+export function buildWebSiteJsonLd(config: HomestayConfig, siteUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${siteUrl}/#website`,
+    name: config.business.displayName,
+    alternateName: ["Aveariah Homestay Varkala", "AVEARIAH HOMESTAY"],
+    url: `${siteUrl}/`,
+    publisher: {
+      "@id": `${siteUrl}/#lodging`,
+    },
+  };
+}
+
 export function buildLodgingBusinessJsonLd(
   config: HomestayConfig,
   siteUrl: string,
@@ -302,6 +301,7 @@ export function buildLodgingBusinessJsonLd(
   );
   const canonicalPageUrl =
     pagePath === "/" ? `${siteUrl}/` : `${siteUrl}${pagePath}`;
+  const hasAc = config.roomCategories.some((r) => r.enabled && r.id === "ac");
 
   return {
     "@context": "https://schema.org",
@@ -338,6 +338,27 @@ export function buildLodgingBusinessJsonLd(
     hasMap: config.business.googleMapsUrl,
     numberOfRooms:
       config.propertyInventory.totalRooms + config.propertyInventory.outhouses,
+    amenityFeature: [
+      ...(hasAc
+        ? [
+            {
+              "@type": "LocationFeatureSpecification",
+              name: "Air Conditioning",
+              value: true,
+            },
+          ]
+        : []),
+      {
+        "@type": "LocationFeatureSpecification",
+        name: "Garden Surroundings",
+        value: true,
+      },
+      {
+        "@type": "LocationFeatureSpecification",
+        name: "Shared Guest Lounge",
+        value: true,
+      },
+    ],
     priceRange: `₹${lowest} - ₹${highest}`,
     makesOffer: config.roomCategories
       .filter((r) => r.enabled)
@@ -349,6 +370,11 @@ export function buildLodgingBusinessJsonLd(
         priceCurrency: "INR",
         availability: "https://schema.org/InStock",
         url: canonicalPageUrl,
+        itemOffered: {
+          "@type": "HotelRoom",
+          name: `${room.name} in Varkala`,
+          description: room.shortDescription,
+        },
       })),
   };
 }

@@ -117,7 +117,7 @@ export function LocationContactSection({ config }: LocationContactSectionProps) 
                 id="contact-heading"
                 className="font-serif text-3xl font-semibold leading-tight text-[#153C50] sm:text-4xl"
               >
-                Visit Us in Kerala
+                Visit Us in Varkala
               </h2>
 
               <p className="prose-pretty mt-3 text-sm leading-relaxed text-[#123E50]/80 sm:text-base">

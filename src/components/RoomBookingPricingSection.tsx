@@ -49,7 +49,7 @@ export function RoomBookingPricingSection({
               Find Your Perfect Room
             </h2>
             <p className="mt-2.5 text-base text-[#123E50]/80">
-              Choose the comfort that suits your stay.
+              Choose the AC or Non-AC comfort in Varkala that suits your stay.
             </p>
           </div>
 

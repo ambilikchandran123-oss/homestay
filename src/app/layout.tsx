@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { getCanonicalSiteUrl, MAIN_PAGE_SEO } from "@/lib/seo-pages";
+import { GEO_META, getCanonicalSiteUrl, MAIN_PAGE_SEO } from "@/lib/seo-pages";
 import "./globals.css";
 
 const cormorant = localFont({
@@ -51,6 +51,14 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/",
   },
+  other: GEO_META,
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
   openGraph: {
     type: "website",
     locale: "en_IN",

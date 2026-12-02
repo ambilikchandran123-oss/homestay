@@ -312,7 +312,7 @@ export function HeroSection({ config, onBookStay }: HeroSectionProps) {
 
             <p className="prose-pretty mt-2.5 max-w-sm text-sm leading-relaxed text-[#F7F4EC]/90 sm:mt-4 sm:max-w-md sm:text-lg">
               Experience comfort, peaceful surroundings, and warm hospitality at
-              Aveariah Homestay.
+              Aveariah Homestay, Varkala.
             </p>
 
             <div className="pointer-events-auto mt-5 grid grid-cols-2 gap-2.5 sm:mt-7 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
