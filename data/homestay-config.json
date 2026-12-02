@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-02T04:56:51.963Z",
+  "updatedAt": "2026-12-02T04:58:48.153Z",
   "business": {
     "name": "AVEAIRAh HOMESTAY",
     "displayName": "Aveairah Homestay",
@@ -30,7 +30,7 @@
       "badge": "Non-AC",
       "enabled": true,
       "availabilityStatus": "Available for Enquiry",
-      "startingPrice": 1600,
+      "startingPrice": 1604,
       "unitLabel": "/ night",
       "shortDescription": "A comfortable and budget-friendly stay with a peaceful atmosphere, ideal for guests looking for a simple and relaxing experience.",
       "features": [
@@ -53,7 +53,7 @@
       "badge": "AC",
       "enabled": true,
       "availabilityStatus": "Available for Enquiry",
-      "startingPrice": 2500,
+      "startingPrice": 2499,
       "unitLabel": "/ night",
       "shortDescription": "Enjoy additional comfort with air-conditioning, perfect for guests looking for a more comfortable stay during warmer days.",
       "features": [
@@ -72,7 +72,18 @@
     }
   ],
   "seasonalRates": [],
-  "specialCharges": [],
+  "specialCharges": [
+    {
+      "id": "charge-1796187516546",
+      "label": "Extra Guest Charge",
+      "condition": "extra-guest",
+      "enabled": true,
+      "thresholdGuests": 2,
+      "chargeType": "per-night",
+      "amount": 400,
+      "note": "Applies only above base guest count"
+    }
+  ],
   "media": [
     {
       "id": "room-bright",
@@ -163,7 +174,7 @@
       "width": 764,
       "height": 1024,
       "category": "nature",
-      "visible": true
+      "visible": false
     },
     {
       "id": "garden-yellow-flowers",
