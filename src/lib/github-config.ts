@@ -170,6 +170,12 @@ export async function commitGitHubConfig(params: {
     };
 
     if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        return {
+          ok: false,
+          error: `GitHub blocked saving (${data.message || res.status}). Ensure your token has "Only select repositories → ${target.owner}/${target.repo}" and "Contents: Read and write" permission.`,
+        };
+      }
       if (res.status === 409) {
         return {
           ok: false,

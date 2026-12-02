@@ -9,8 +9,10 @@ import type {
 } from "@/types/homestay";
 import { getEnabledRooms } from "@/lib/pricing";
 import {
+  buildFreshRemoteConfigUrl,
+  getConfigTimestampMs,
   isValidHomestayConfig,
-  REMOTE_CONFIG_URL,
+  readPublishedConfigCache,
 } from "@/lib/config-validation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroSection } from "@/components/HeroSection";
@@ -47,23 +49,56 @@ export function HomestayClientExperience({
 
   useEffect(() => {
     let cancelled = false;
+    let lastSyncAt = 0;
 
-    async function syncLiveConfig() {
+    async function syncLiveConfig(force = false) {
+      const now = Date.now();
+      if (!force && now - lastSyncAt < 5000) return;
+      lastSyncAt = now;
+
+      // Immediately show rates just published from /admin in this browser
+      // while GitHub edge caches propagate to all visitors.
+      const localCached = readPublishedConfigCache(initialConfig);
+      if (!cancelled && localCached) {
+        setConfig((prev) =>
+          getConfigTimestampMs(localCached) > getConfigTimestampMs(prev)
+            ? localCached
+            : prev
+        );
+      }
+
       try {
-        const res = await fetch(REMOTE_CONFIG_URL, { cache: "no-store" });
+        const res = await fetch(buildFreshRemoteConfigUrl(), {
+          cache: "no-store",
+        });
         if (!res.ok) return;
         const remote = (await res.json()) as unknown;
         if (!cancelled && isValidHomestayConfig(remote, initialConfig)) {
-          setConfig(remote);
+          setConfig((prev) =>
+            getConfigTimestampMs(remote) >= getConfigTimestampMs(prev)
+              ? remote
+              : prev
+          );
         }
       } catch {
         // Keep bundled configuration when offline or unreachable.
       }
     }
 
-    void syncLiveConfig();
+    void syncLiveConfig(true);
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        void syncLiveConfig(false);
+      }
+    };
+
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
   }, [initialConfig]);
 

@@ -30,6 +30,7 @@ import type {
   SpecialChargeRule,
 } from "@/types/homestay";
 import { formatINR } from "@/lib/pricing";
+import { savePublishedConfigCache } from "@/lib/config-validation";
 import {
   commitGitHubConfig,
   DEFAULT_GITHUB_TARGET,
@@ -159,6 +160,7 @@ export function AdminDashboard({ initialConfig }: AdminDashboardProps) {
     }
     setRemoteSha(res.sha);
     setConfig(res.config);
+    savePublishedConfigCache(res.config);
     setSaveMessage({
       type: "ok",
       text: "Reloaded latest settings from GitHub.",
@@ -185,6 +187,7 @@ export function AdminDashboard({ initialConfig }: AdminDashboardProps) {
 
     setRemoteSha(res.sha);
     setConfig(res.config);
+    savePublishedConfigCache(res.config);
     setSaveMessage({
       type: "ok",
       text: "Published to GitHub! Live visitors automatically receive these updated rates.",

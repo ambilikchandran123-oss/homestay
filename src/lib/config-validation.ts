@@ -4,10 +4,59 @@ export const DEFAULT_GITHUB_OWNER = "ambilikchandran123-oss";
 export const DEFAULT_GITHUB_REPO = "homestay";
 export const DEFAULT_GITHUB_BRANCH = "main";
 export const CONFIG_REPO_PATH = "data/homestay-config.json";
+export const LOCAL_PUBLISH_CACHE_KEY = "aveairah_published_config";
 
 export const REMOTE_CONFIG_URL =
   process.env.NEXT_PUBLIC_REMOTE_CONFIG_URL ||
   `https://raw.githubusercontent.com/${DEFAULT_GITHUB_OWNER}/${DEFAULT_GITHUB_REPO}/${DEFAULT_GITHUB_BRANCH}/${CONFIG_REPO_PATH}`;
+
+/** Appends a cache-busting query param so GitHub Raw CDN edge serves the latest commit immediately. */
+export function buildFreshRemoteConfigUrl(
+  baseUrl: string = REMOTE_CONFIG_URL
+): string {
+  try {
+    const parsed = new URL(baseUrl);
+    parsed.searchParams.set("_ts", String(Date.now()));
+    return parsed.toString();
+  } catch {
+    const separator = baseUrl.includes("?") ? "&" : "?";
+    return `${baseUrl}${separator}_ts=${Date.now()}`;
+  }
+}
+
+/** Parses updatedAt epoch ms safely (returns 0 when missing or invalid). */
+export function getConfigTimestampMs(
+  config: Pick<HomestayConfig, "updatedAt">
+): number {
+  const ms = Date.parse(config.updatedAt || "");
+  return Number.isFinite(ms) ? ms : 0;
+}
+
+/** Caches the latest published config locally for immediate feedback after /admin saves. */
+export function savePublishedConfigCache(config: HomestayConfig): void {
+  try {
+    window.localStorage.setItem(
+      LOCAL_PUBLISH_CACHE_KEY,
+      JSON.stringify(config)
+    );
+  } catch {
+    // Ignore storage quota or private-mode errors
+  }
+}
+
+/** Reads and validates any locally published config preview. */
+export function readPublishedConfigCache(
+  fallback?: HomestayConfig
+): HomestayConfig | null {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_PUBLISH_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as unknown;
+    return isValidHomestayConfig(parsed, fallback) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
 
 export function isSafeHttpUrl(value: string): boolean {
   try {
