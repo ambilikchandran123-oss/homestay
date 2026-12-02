@@ -246,7 +246,6 @@ export function SeoLandingClient({
           config={config}
           onBookRoom={openBooking}
           onViewRoomPhotos={handleViewRoomPhotos}
-          showGuideLinks={false}
         />
 
         {/* Editorial Copy + Property Photos */}

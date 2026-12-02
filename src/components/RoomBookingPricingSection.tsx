@@ -1,9 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, Images, Info, Sparkles, Wind } from "lucide-react";
+import { Check, Images, Info, Sparkles, Wind } from "lucide-react";
 import type {
   GalleryMediaItem,
   HomestayConfig,
@@ -11,20 +10,17 @@ import type {
   RoomCategoryId,
 } from "@/types/homestay";
 import { formatINR, getEnabledRooms } from "@/lib/pricing";
-import { SEO_LANDING_PAGE_LIST } from "@/lib/seo-pages";
 
 interface RoomBookingPricingSectionProps {
   config: HomestayConfig;
   onBookRoom: (roomCategoryId: RoomCategoryId) => void;
   onViewRoomPhotos: (room: RoomCategory) => void;
-  showGuideLinks?: boolean;
 }
 
 export function RoomBookingPricingSection({
   config,
   onBookRoom,
   onViewRoomPhotos,
-  showGuideLinks = true,
 }: RoomBookingPricingSectionProps) {
   const rooms = getEnabledRooms(config);
   const mediaById = new Map<string, GalleryMediaItem>(
@@ -214,34 +210,6 @@ export function RoomBookingPricingSection({
             </div>
           </div>
         </div>
-
-        {showGuideLinks ? (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {SEO_LANDING_PAGE_LIST.map((page) => (
-              <Link
-                key={page.slug}
-                href={page.path}
-                className="group flex items-center justify-between gap-4 rounded-2xl border border-[#153C50]/12 bg-white p-4 shadow-2xs transition-colors hover:border-[#C9A24A]"
-              >
-                <div className="min-w-0">
-                  <p className="text-[11px] font-bold tracking-wider text-[#8A6A1F] uppercase">
-                    {page.eyebrow}
-                  </p>
-                  <p className="mt-0.5 font-serif text-lg font-semibold text-[#153C50] group-hover:text-[#8A6A1F]">
-                    {page.linkLabel}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs text-[#123E50]/75">
-                    {page.shortDescForLinks}
-                  </p>
-                </div>
-                <ArrowRight
-                  className="h-4 w-4 shrink-0 text-[#8A6A1F] transition-transform group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </Link>
-            ))}
-          </div>
-        ) : null}
       </div>
     </section>
   );

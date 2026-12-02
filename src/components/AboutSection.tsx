@@ -88,9 +88,9 @@ export function AboutSection({
             </p>
             <p>
               Surrounded by greenery and flowering garden plants in a peaceful
-              Varkala neighbourhood in Kerala, the homestay is thoughtfully kept
-              so guests can rest comfortably whether travelling solo, as a
-              couple, or with family.
+              Kerala neighbourhood, the homestay is thoughtfully kept so guests
+              can rest comfortably whether travelling solo, as a couple, or with
+              family.
             </p>
           </div>
 

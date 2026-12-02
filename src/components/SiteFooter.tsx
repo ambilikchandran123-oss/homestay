@@ -82,10 +82,10 @@ export function SiteFooter({
           </ul>
         </nav>
 
-        {/* Room booking & Varkala stay pages */}
+        {/* Room booking links */}
         <div>
           <h3 className="font-serif text-lg font-semibold text-[#C9A24A]">
-            Rooms in Varkala
+            Rooms &amp; Booking
           </h3>
           <ul className="mt-3 space-y-2.5 text-sm">
             {rooms.map((room) => (
@@ -101,16 +101,6 @@ export function SiteFooter({
                     config.business.currencySymbol
                   )}
                 </button>
-              </li>
-            ))}
-            {SEO_LANDING_PAGE_LIST.map((page) => (
-              <li key={page.slug}>
-                <Link
-                  href={page.path}
-                  className="text-[#F7F4EC]/85 underline-offset-4 hover:text-[#C9A24A] hover:underline"
-                >
-                  {page.linkLabel}
-                </Link>
               </li>
             ))}
           </ul>
@@ -191,12 +181,23 @@ export function SiteFooter({
 
       <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-white/15 px-4 pt-6 text-xs text-[#F7F4EC]/70 sm:flex-row sm:px-6">
         <p>© {year} Aveariah Homestay. All rights reserved.</p>
-        <Link
-          href="/admin"
-          className="text-[#F7F4EC]/70 underline-offset-4 hover:text-[#C9A24A] hover:underline"
-        >
-          Owner Manage Rates
-        </Link>
+        <div className="flex flex-wrap items-center justify-center gap-4">
+          {SEO_LANDING_PAGE_LIST.map((page) => (
+            <Link
+              key={page.slug}
+              href={page.path}
+              className="text-[#F7F4EC]/70 underline-offset-4 hover:text-[#C9A24A] hover:underline"
+            >
+              {page.linkLabel}
+            </Link>
+          ))}
+          <Link
+            href="/admin"
+            className="text-[#F7F4EC]/70 underline-offset-4 hover:text-[#C9A24A] hover:underline"
+          >
+            Owner Manage Rates
+          </Link>
+        </div>
       </div>
     </footer>
   );

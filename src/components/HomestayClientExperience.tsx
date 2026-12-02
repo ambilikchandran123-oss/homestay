@@ -8,7 +8,6 @@ import type {
   RoomCategoryId,
 } from "@/types/homestay";
 import { getEnabledRooms } from "@/lib/pricing";
-import { MAIN_PAGE_FAQS } from "@/lib/seo-pages";
 import { useLiveHomestayConfig } from "@/hooks/useLiveHomestayConfig";
 import { SiteHeader } from "@/components/SiteHeader";
 import { HeroSection } from "@/components/HeroSection";
@@ -19,7 +18,6 @@ import { NatureGardenSection } from "@/components/NatureGardenSection";
 import { AboutSection } from "@/components/AboutSection";
 import { WhyStaySection } from "@/components/WhyStaySection";
 import { BookingCtaSection } from "@/components/BookingCtaSection";
-import { FaqAccordionSection } from "@/components/FaqAccordionSection";
 import { LocationContactSection } from "@/components/LocationContactSection";
 import { SiteFooter } from "@/components/SiteFooter";
 import { MobileStickyBar } from "@/components/MobileStickyBar";
@@ -130,14 +128,7 @@ export function HomestayClientExperience({
           onCheckAvailability={() => openBooking()}
         />
 
-        {/* 10. Varkala Rooms FAQ Section */}
-        <FaqAccordionSection
-          heading="Rooms in Varkala — Frequently Asked Questions"
-          headingId="main-faq-heading"
-          faqs={MAIN_PAGE_FAQS}
-        />
-
-        {/* 11 & 12. Location, Google Map, Contact details & Enquiry form */}
+        {/* 10 & 11. Location, Google Map, Contact details & Enquiry form */}
         <LocationContactSection config={config} />
       </main>
 
