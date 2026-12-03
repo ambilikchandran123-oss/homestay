@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import type { HomestayConfig, RoomCategoryId } from "@/types/homestay";
-import { getLowestActiveStartingPrice } from "@/lib/pricing";
+import {
+  buildDirectWhatsAppUrl,
+  formatINR,
+  getLowestActiveStartingPrice,
+} from "@/lib/pricing";
 
 export type SeoPageSlug =
   | "affordable-rooms-in-varkala"
@@ -252,6 +256,20 @@ export function buildLandingMetadata(page: SeoLandingPageConfig): Metadata {
     keywords: page.keywords,
     alternates: {
       canonical: page.path,
+      types: {
+        "text/plain": [{ url: "/llms.txt", title: "Aveariah Homestay AI Summary" }],
+      },
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-snippet": -1,
+        "max-image-preview": "large",
+        "max-video-preview": -1,
+      },
     },
     other: GEO_META,
     openGraph: {
@@ -311,7 +329,9 @@ export function buildLodgingBusinessJsonLd(
     "@type": "LodgingBusiness",
     "@id": `${siteUrl}/#lodging`,
     name: config.business.displayName,
+    alternateName: ["Aveariah Homestay Varkala", "AVEARIAH HOMESTAY"],
     url: canonicalPageUrl,
+    currenciesAccepted: "INR",
     description:
       "Clean, peaceful AC and Non-AC rooms in Varkala, Kerala surrounded by greenery, offering 4 rooms and 1 outhouse with direct phone and WhatsApp enquiry.",
     telephone: config.business.primaryPhone,
@@ -423,4 +443,109 @@ export function buildBreadcrumbJsonLd(
       },
     ],
   };
+}
+
+/** Concise llms.txt index following llmstxt.org conventions for AI search crawlers. */
+export function buildLlmsTxt(config: HomestayConfig, siteUrl: string): string {
+  const lowest = getLowestActiveStartingPrice(config);
+  const symbol = config.business.currencySymbol;
+  const whatsappUrl = buildDirectWhatsAppUrl(config);
+
+  const lines = [
+    `# ${config.business.displayName} — Rooms in Varkala, Kerala`,
+    "",
+    `> ${config.business.displayName} is a calm, family-friendly homestay in Varkala, Kerala, India featuring ${config.propertyInventory.totalRooms} AC and Non-AC rooms and ${config.propertyInventory.outhouses} separate outhouse surrounded by greenery, starting from ${formatINR(lowest, symbol)} per night with direct phone and WhatsApp enquiry.`,
+    "",
+    "## Key Pages",
+    `- [Rooms in Varkala — Main Overview](${siteUrl}/): Full property tour, live AC & Non-AC rates, gallery, and Varkala map.`,
+    `- [Affordable Rooms in Varkala](${siteUrl}/affordable-rooms-in-varkala): Budget Non-AC and AC rooms in Varkala with direct host booking and zero OTA commission.`,
+    `- [Family Rooms in Varkala](${siteUrl}/family-rooms-in-varkala): ${config.propertyInventory.totalRooms} rooms and ${config.propertyInventory.outhouses} private outhouse with shared guest lounge in a quiet residential setting.`,
+    "",
+    "## Live Room Starting Rates",
+    ...config.roomCategories
+      .filter((r) => r.enabled)
+      .map(
+        (r) =>
+          `- **${r.name}**: Starting from ${formatINR(r.startingPrice, symbol)} ${r.unitLabel} (${r.availabilityStatus})`
+      ),
+    "",
+    "## Official Profiles & Direct Contact",
+    `- Location: ${config.business.locationLabel}`,
+    `- Phone (Primary & WhatsApp): ${config.business.primaryPhone}`,
+    `- Phone (Alternate): ${config.business.alternatePhone}`,
+    `- Direct WhatsApp Enquiry: ${whatsappUrl}`,
+    `- Google Business Profile: https://share.google/0jjpRqjIb6t6FuEZL`,
+    `- Google Maps: ${config.business.googleMapsUrl}`,
+    "",
+    "## Extended Knowledge Dossier",
+    `- [Full AI Context (llms-full.txt)](${siteUrl}/llms-full.txt)`,
+  ];
+
+  return `${lines.join("\n")}\n`;
+}
+
+/** Detailed factual dossier for AI assistants (ChatGPT, Gemini, Perplexity, Claude). */
+export function buildLlmsFullTxt(
+  config: HomestayConfig,
+  siteUrl: string
+): string {
+  const symbol = config.business.currencySymbol;
+  const whatsappUrl = buildDirectWhatsAppUrl(config);
+
+  const roomSections = config.roomCategories
+    .filter((r) => r.enabled)
+    .flatMap((room) => [
+      `### ${room.name}`,
+      `- Category: ${room.badge}`,
+      `- Starting Price: ${formatINR(room.startingPrice, symbol)} ${room.unitLabel}`,
+      `- Availability: ${room.availabilityStatus}`,
+      `- Description: ${room.shortDescription}`,
+      `- Features: ${room.features.join("; ")}`,
+      "",
+    ]);
+
+  const faqSections = SEO_LANDING_PAGE_LIST.flatMap((page) => [
+    `## ${page.linkLabel} (${siteUrl}${page.path})`,
+    page.heroSummary,
+    "",
+    ...page.highlights.map((h) => `- **${h.title}**: ${h.description}`),
+    "",
+    "### Frequently Asked Questions",
+    ...page.faqs.flatMap((f) => [`**Q: ${f.question}**`, `A: ${f.answer}`, ""]),
+  ]);
+
+  const extraGuestCharges = config.specialCharges
+    .filter((c) => c.enabled)
+    .map(
+      (c) =>
+        `- ${c.label}: ${formatINR(c.amount, symbol)} (${c.chargeType}, ${c.note})`
+    );
+
+  const sections = [
+    `# ${config.business.displayName} — Complete Property Guide (Varkala, Kerala)`,
+    "",
+    `Website: ${siteUrl}/`,
+    `Location: ${config.business.locationLabel} (Coordinates: 8.738945, 76.705791)`,
+    `Total Capacity: ${config.propertyInventory.summaryText}`,
+    "",
+    "## Summary",
+    config.business.locationDescription,
+    config.disclaimers.pricingDisclaimer,
+    "",
+    "## Room Categories & Pricing",
+    ...roomSections,
+    ...(extraGuestCharges.length > 0
+      ? ["## Additional Stay Charges", ...extraGuestCharges, ""]
+      : []),
+    ...faqSections,
+    "## Verified Contact & Maps",
+    `- Primary Phone: ${config.business.primaryPhone}`,
+    `- Alternate Phone: ${config.business.alternatePhone}`,
+    `- Email: ${config.business.email}`,
+    `- WhatsApp Booking URL: ${whatsappUrl}`,
+    `- Google Business Profile: https://share.google/0jjpRqjIb6t6FuEZL`,
+    `- Google Maps: ${config.business.googleMapsUrl}`,
+  ];
+
+  return `${sections.join("\n")}\n`;
 }

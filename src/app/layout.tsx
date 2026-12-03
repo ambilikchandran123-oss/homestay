@@ -50,6 +50,9 @@ export const metadata: Metadata = {
   keywords: MAIN_PAGE_SEO.keywords,
   alternates: {
     canonical: "/",
+    types: {
+      "text/plain": [{ url: "/llms.txt", title: "Aveariah Homestay AI Summary" }],
+    },
   },
   other: GEO_META,
   ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
@@ -84,6 +87,13 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-snippet": -1,
+      "max-image-preview": "large",
+      "max-video-preview": -1,
+    },
   },
 };
 
