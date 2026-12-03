@@ -38,10 +38,10 @@ export interface SeoLandingPageConfig {
 }
 
 export const MAIN_PAGE_SEO = {
-  title: "Rooms in Varkala | Aveariah Homestay — AC & Non-AC Stay in Kerala",
-  template: "%s | Aveariah Homestay Varkala",
+  title: "Rooms in Varkala | Aveariah Homestay — AC & Non-AC Stay",
+  template: "%s | Aveariah Homestay",
   description:
-    "Looking for rooms in Varkala? Stay at Aveariah Homestay in Varkala, Kerala — 4 clean AC & Non-AC rooms and 1 private outhouse surrounded by greenery. Direct call & WhatsApp booking.",
+    "Looking for rooms in Varkala? Stay at Aveariah Homestay — clean, affordable Non-AC & AC rooms and 1 outhouse in Varkala, Kerala. Direct call & WhatsApp booking.",
   keywords: [
     "rooms in varkala",
     "homestay in varkala",
@@ -65,7 +65,7 @@ export const SEO_LANDING_PAGES: Record<SeoPageSlug, SeoLandingPageConfig> = {
     linkLabel: "Affordable Rooms in Varkala",
     shortDescForLinks:
       "Clean budget Non-AC & AC rooms in Varkala with direct WhatsApp rates and zero OTA markup.",
-    metaTitle: "Affordable Rooms in Varkala | Budget Homestay Stay",
+    metaTitle: "Affordable Rooms in Varkala",
     metaDescription:
       "Find clean, affordable rooms in Varkala without middleman fees. Compare budget Non-AC and AC rooms at Aveariah Homestay in Varkala, Kerala and enquire directly on WhatsApp.",
     keywords: [
@@ -141,7 +141,7 @@ export const SEO_LANDING_PAGES: Record<SeoPageSlug, SeoLandingPageConfig> = {
     linkLabel: "Family Rooms in Varkala",
     shortDescForLinks:
       "Safe, quiet 4-room + 1-outhouse homestay in Varkala with shared lounge and garden.",
-    metaTitle: "Family Rooms in Varkala | 4 Rooms & 1 Outhouse Homestay",
+    metaTitle: "Family Rooms in Varkala",
     metaDescription:
       "Safe, quiet family rooms in Varkala with 4 clean AC & Non-AC rooms, 1 private outhouse, shared sitting lounge, and lush greenery at Aveariah Homestay, Kerala.",
     keywords: [
@@ -224,18 +224,21 @@ export const GEO_META: Record<string, string> = {
   ICBM: "8.738945, 76.705791",
 };
 
-/** Resolves the canonical production origin across Vercel, Cloudflare, or explicit config. */
+/** Resolves the canonical production origin, preferring explicit config or custom domain over *.vercel.app. */
 export function getCanonicalSiteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) {
     return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/$/, "");
   }
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+  if (
+    process.env.VERCEL_PROJECT_PRODUCTION_URL &&
+    !process.env.VERCEL_PROJECT_PRODUCTION_URL.endsWith(".vercel.app")
+  ) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`.replace(
       /\/$/,
       ""
     );
   }
-  return "https://homestay-six-kappa.vercel.app";
+  return "https://www.aveairah.com";
 }
 
 export function serializeJsonLd(data: unknown): string {
@@ -336,6 +339,10 @@ export function buildLodgingBusinessJsonLd(
       longitude: 76.705791,
     },
     hasMap: config.business.googleMapsUrl,
+    sameAs: [
+      "https://share.google/0jjpRqjIb6t6FuEZL",
+      config.business.googleMapsUrl,
+    ],
     numberOfRooms:
       config.propertyInventory.totalRooms + config.propertyInventory.outhouses,
     amenityFeature: [

@@ -307,7 +307,7 @@ export function HeroSection({ config, onBookStay }: HeroSectionProps) {
             className="max-w-xl text-white"
           >
             <h1 className="font-serif text-[2rem] font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
-              Your Peaceful Stay in Kerala
+              Your Peaceful Stay in Varkala
             </h1>
 
             <p className="prose-pretty mt-2.5 max-w-sm text-sm leading-relaxed text-[#F7F4EC]/90 sm:mt-4 sm:max-w-md sm:text-lg">
