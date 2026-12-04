@@ -56,6 +56,9 @@ export const MAIN_PAGE_SEO = {
     "non ac rooms in varkala",
     "Aveariah Homestay",
     "Aveariah Homestay Varkala",
+    "Aveairah Homestay",
+    "Aveairah Homestay Varkala",
+    "aveairah.com",
     "peaceful stay in varkala",
   ],
   ogDescription:
@@ -297,13 +300,21 @@ export function buildLandingMetadata(page: SeoLandingPageConfig): Metadata {
   };
 }
 
+export const BRAND_ALTERNATE_NAMES = [
+  "Aveariah Homestay Varkala",
+  "Aveairah Homestay",
+  "Aveairah Homestay Varkala",
+  "AVEAIRAH HOMESTAY",
+  "AVEARIAH HOMESTAY",
+];
+
 export function buildWebSiteJsonLd(config: HomestayConfig, siteUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
     name: config.business.displayName,
-    alternateName: ["Aveariah Homestay Varkala", "AVEARIAH HOMESTAY"],
+    alternateName: BRAND_ALTERNATE_NAMES,
     url: `${siteUrl}/`,
     publisher: {
       "@id": `${siteUrl}/#lodging`,
@@ -329,7 +340,7 @@ export function buildLodgingBusinessJsonLd(
     "@type": "LodgingBusiness",
     "@id": `${siteUrl}/#lodging`,
     name: config.business.displayName,
-    alternateName: ["Aveariah Homestay Varkala", "AVEARIAH HOMESTAY"],
+    alternateName: BRAND_ALTERNATE_NAMES,
     url: canonicalPageUrl,
     currenciesAccepted: "INR",
     description:

@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   description: MAIN_PAGE_SEO.description,
   keywords: MAIN_PAGE_SEO.keywords,
   alternates: {
-    canonical: "/",
+    canonical: `${siteUrl}/`,
     types: {
       "text/plain": [{ url: "/llms.txt", title: "Aveariah Homestay AI Summary" }],
     },
