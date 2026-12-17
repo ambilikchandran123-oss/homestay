@@ -54,6 +54,8 @@ export const MAIN_PAGE_SEO = {
     "family rooms in varkala",
     "ac rooms in varkala",
     "non ac rooms in varkala",
+    "homestay with kitchen in varkala",
+    "rooms with kitchen in varkala",
     "Aveariah Homestay",
     "Aveariah Homestay Varkala",
     "Aveairah Homestay",
@@ -170,7 +172,7 @@ export const SEO_LANDING_PAGES: Record<SeoPageSlug, SeoLandingPageConfig> = {
     introHeading: "Designed for Calm, Comfortable Family Visits in Varkala",
     introParagraphs: [
       "Travelling with children or elders calls for more than just a bed — you want quiet sleep, clean spaces, a safe residential neighbourhood, and hosts you can call directly before arriving. Aveariah Homestay welcomes families into a peaceful Kerala home setting.",
-      "With 4 AC & Non-AC rooms plus 1 separate outhouse available on the property, families and small groups can reserve multiple rooms together or request the outhouse for extra privacy while still sharing our common guest lounge and garden.",
+      "With 4 AC & Non-AC rooms plus 1 separate outhouse available on the property, families and small groups can reserve multiple rooms together or request the outhouse for extra privacy while still sharing our common guest lounge, kitchen facility, and garden.",
     ],
     highlightsHeading: "Made for Families & Small Groups",
     highlights: [
@@ -388,6 +390,11 @@ export function buildLodgingBusinessJsonLd(
         : []),
       {
         "@type": "LocationFeatureSpecification",
+        name: "Kitchen Facility",
+        value: true,
+      },
+      {
+        "@type": "LocationFeatureSpecification",
         name: "Garden Surroundings",
         value: true,
       },
@@ -482,6 +489,7 @@ export function buildLlmsTxt(config: HomestayConfig, siteUrl: string): string {
     "",
     "## Official Profiles & Direct Contact",
     `- Location: ${config.business.locationLabel}`,
+    `- Kitchen Facility: Available for guests`,
     `- Phone (Primary & WhatsApp): ${config.business.primaryPhone}`,
     `- Phone (Alternate): ${config.business.alternatePhone}`,
     `- Direct WhatsApp Enquiry: ${whatsappUrl}`,
@@ -537,7 +545,7 @@ export function buildLlmsFullTxt(
     "",
     `Website: ${siteUrl}/`,
     `Location: ${config.business.locationLabel} (Coordinates: 8.738945, 76.705791)`,
-    `Total Capacity: ${config.propertyInventory.summaryText}`,
+    `Total Capacity: ${config.propertyInventory.summaryText} · Kitchen facility available`,
     "",
     "## Summary",
     config.business.locationDescription,

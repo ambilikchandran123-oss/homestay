@@ -50,7 +50,7 @@ export function WhyStaySection({ inventory }: WhyStaySectionProps) {
       icon: HeartHandshake,
       title: "Friendly Hospitality",
       description:
-        "Warm, attentive, family-friendly welcome that helps you feel at home.",
+        "Warm, attentive, family-friendly welcome with kitchen facility available so you feel at home.",
     },
   ];
 

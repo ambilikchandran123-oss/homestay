@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T03:43:38.636Z",
+  "updatedAt": "2026-12-17T15:04:39.000Z",
   "business": {
     "name": "AVEARIAH HOMESTAY",
     "displayName": "Aveariah Homestay",
@@ -37,6 +37,7 @@
         "Non-air-conditioned room",
         "Comfortable accommodation",
         "Clean bedding",
+        "Kitchen facility available",
         "Homely atmosphere"
       ],
       "ctaLabel": "Book Non-AC Room",
@@ -60,6 +61,7 @@
         "Air-conditioned room",
         "Comfortable accommodation",
         "Clean bedding",
+        "Kitchen facility available",
         "Relaxing stay"
       ],
       "ctaLabel": "Book AC Room",

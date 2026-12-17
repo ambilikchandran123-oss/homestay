@@ -83,8 +83,8 @@ export function AboutSection({
           <div className="prose-pretty mt-4 space-y-4 text-base leading-relaxed text-[#123E50]/85">
             <p>
               Aveariah is a cozy homestay that offers a calm, family-friendly
-              stay with clean, comfortable rooms and a warm, welcoming
-              atmosphere.
+              stay with clean, comfortable rooms, kitchen facility available,
+              and a warm, welcoming atmosphere.
             </p>
             <p>
               Surrounded by greenery and flowering garden plants in a peaceful
